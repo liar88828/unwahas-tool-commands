@@ -1,0 +1,77 @@
+{
+    "name": "unwahas/tool-commands",
+    "description": "A modern PHP library with Laravel Artisan code quality and architecture scanner commands.",
+    "type": "library",
+    "license": "MIT",
+    "keywords": [
+        "laravel",
+        "unwahas",
+        "tool",
+        "artisan",
+        "code quality",
+        "architecture scanner"
+    ],
+    "authors": [
+        {
+            "name": "Brian.69",
+            "email": "liar88828@gmail.com"
+        }
+    ],
+    "require": {
+        "php": "^8.1",
+        "illuminate/console": "^10.0 || ^11.0 || ^12.0 || ^13.0",
+        "illuminate/database": "^10.0 || ^11.0 || ^12.0 || ^13.0",
+        "illuminate/routing": "^10.0 || ^11.0 || ^12.0 || ^13.0",
+        "illuminate/support": "^10.0 || ^11.0 || ^12.0 || ^13.0",
+        "symfony/console": "^6.0 || ^7.0 || ^8.0",
+        "symfony/finder": "^6.0 || ^7.0 || ^8.0"
+    },
+    "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.64",
+        "orchestra/testbench": "^8.0 || ^9.0 || ^10.0 || ^11.0",
+        "phpstan/phpstan": "^1.12 || ^2.0",
+        "phpunit/phpunit": "^10.5 || ^11.0 || ^12.0 || ^13.0"
+    },
+    "suggest": {
+        "ext-pcov": "Required to generate fast code coverage reports with composer test:coverage",
+        "spatie/laravel-data": "Required to use the find:dto-ts command",
+        "spatie/laravel-typescript-transformer": "Required to use the find:dto-ts command"
+    },
+    "autoload": {
+        "psr-4": {
+            "Unwahas\\Tool\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Unwahas\\Tool\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Unwahas\\Tool\\ToolServiceProvider"
+            ],
+            "aliases": {
+                "Tool": "Unwahas\\Tool\\Facades\\Tool"
+            }
+        }
+    },
+    "scripts": {
+        "test": "phpunit",
+        "test:coverage": "@php -d pcov.enabled=1 -d pcov.directory=src vendor/bin/phpunit --coverage-text --colors=always",
+        "analyse": "phpstan analyse --memory-limit=1G",
+        "lint": "php-cs-fixer fix --dry-run --diff",
+        "lint:fix": "php-cs-fixer fix",
+        "check": [
+            "@lint",
+            "@analyse",
+            "@test"
+        ]
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}
