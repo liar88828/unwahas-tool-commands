@@ -1,6 +1,7 @@
-# unwahas/tool
+# unwahas/tool-commands
 
 A modern PHP library with Laravel Artisan code quality, architecture, and Inertia/Blade/DTO scanner commands (Laravel 10, 11, 12, and 13).
+
 
 ## Requirements
 
@@ -47,6 +48,20 @@ By default, commands invoked with `--result` write output files to `storage/app/
 | `php artisan find:text` | Find Tailwind text sizes smaller than N (`px` or `rem`) |
 | `php artisan find:tryCatch` | Report methods that have no `try/catch` block |
 | `php artisan find:inertia-props` | Scan and update Inertia React `Props` types |
+
+### Preview Mode (`--preview`)
+
+Commands that modify files or write `--result` output support `--preview` (via `HandlesPreview`) to inspect `file:line` locations without making any changes on disk:
+
+```bash
+php artisan find:fun --preview
+php artisan find:data-doc --fix --preview
+php artisan find:dto-ts --preview
+php artisan find:inertia-props --preview
+php artisan find:sort --test-fix --preview
+php artisan find:test --test:check --preview
+php artisan find:helper --result --preview
+```
 
 ## Usage
 

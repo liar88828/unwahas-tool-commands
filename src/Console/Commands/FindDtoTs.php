@@ -14,10 +14,11 @@ use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\{LiteralTypeScriptType, TypeScript, TypeScriptType};
 use Symfony\Component\Finder\Finder;
 use Throwable;
-use Unwahas\Tool\Console\Commands\Concerns\ScansGitDiff;
+use Unwahas\Tool\Console\Commands\Concerns\{HandlesPreview, ScansGitDiff};
 
 class FindDtoTs extends Command
 {
+    use HandlesPreview;
     use ScansGitDiff;
 
     /**
@@ -54,7 +55,8 @@ class FindDtoTs extends Command
         }
 
         $showAll = (bool) $this->option('all');
-        $shouldFix = (bool) $this->option('fix');
+        $preview = $this->isPreview();
+        $shouldFix = $preview || (bool) $this->option('fix');
         $diffFiles = $this->option('diff') ? $this->getUncommittedGitFiles() : null;
 
         if ($this->option('diff') && $diffFiles === null) {
@@ -125,10 +127,10 @@ class FindDtoTs extends Command
                     continue;
                 }
                 $status = 'OK';
-            } elseif ($shouldFix && $this->applyFixes($filePath, $contents, ! $hasTypeScript, $missingSpecialProps, $missingDataCollectionProps)) {
+            } elseif ($shouldFix && $this->applyFixes($filePath, $contents, ! $hasTypeScript, $missingSpecialProps, $missingDataCollectionProps, $preview)) {
                 $fixedCount++;
                 $okCount++;
-                $status = 'FIXED';
+                $status = $preview ? 'WOULD FIX' : 'FIXED';
             } else {
                 $missingCount++;
                 $status = implode(' | ', $issues);
@@ -149,7 +151,7 @@ class FindDtoTs extends Command
         $this->newLine();
         $summary = "Scanned {$totalDataClasses} Data DTO(s): {$okCount} OK, {$missingCount} with issues";
         if ($fixedCount > 0) {
-            $summary .= " ({$fixedCount} fixed)";
+            $summary .= $preview ? " ({$fixedCount} would be fixed, preview mode)" : " ({$fixedCount} fixed)";
         }
         $this->info($summary.'.');
 
@@ -249,6 +251,7 @@ class FindDtoTs extends Command
         bool $addTypeScriptAttr,
         array $missingSpecialProps,
         array $missingDataCollectionProps,
+        bool $preview = false,
     ): bool {
         $updated = $contents;
 
@@ -293,6 +296,20 @@ class FindDtoTs extends Command
                     1,
                 ) ?? $updated;
             }
+        }
+
+        if ($preview) {
+            if ($updated !== $contents) {
+                $this->previewLocation(
+                    $filePath,
+                    $this->firstChangedLine($contents, $updated),
+                    'would add TypeScript attributes',
+                );
+
+                return true;
+            }
+
+            return false;
         }
 
         return file_put_contents($filePath, $updated) !== false;

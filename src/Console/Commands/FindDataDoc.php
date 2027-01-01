@@ -6,10 +6,11 @@ namespace Unwahas\Tool\Console\Commands;
 
 use Illuminate\Console\Command;
 use Symfony\Component\Finder\Finder;
-use Unwahas\Tool\Console\Commands\Concerns\ScansGitDiff;
+use Unwahas\Tool\Console\Commands\Concerns\{HandlesPreview, ScansGitDiff};
 
 class FindDataDoc extends Command
 {
+    use HandlesPreview;
     use ScansGitDiff;
 
     protected $signature = 'find:data-doc {--path=app/Data : Folder to scan} {--fix : Rewrite files} {--diff : Scan only uncommitted files in git}';
@@ -28,6 +29,7 @@ class FindDataDoc extends Command
             return self::FAILURE;
         }
 
+        $preview = $this->isPreview();
         $fixed = 0;
         $missing = 0;
 
@@ -82,7 +84,13 @@ class FindDataDoc extends Command
                 }
             }
 
-            if ($this->option('fix') && $new !== $code) {
+            if ($preview && $new !== $code) {
+                $this->previewLocation(
+                    $file->getRealPath() ?: $path,
+                    $this->firstChangedLine($code, $new),
+                    'would rewrite inline @var to @param',
+                );
+            } elseif ($this->option('fix') && ! $preview && $new !== $code) {
                 file_put_contents($file->getRealPath(), $new);
             }
         }
@@ -94,7 +102,11 @@ class FindDataDoc extends Command
         }
 
         if ($fixed) {
-            $this->info($this->option('fix') ? "Fixed {$fixed} inline @var." : "{$fixed} inline @var. Run with --fix to rewrite.");
+            if ($preview) {
+                $this->info("Preview: would fix {$fixed} inline @var. No files were modified.");
+            } else {
+                $this->info($this->option('fix') ? "Fixed {$fixed} inline @var." : "{$fixed} inline @var. Run with --fix to rewrite.");
+            }
         }
         if ($missing) {
             $this->error("{$missing} Collection/array prop(s) without @param (add manually, type unknown).");

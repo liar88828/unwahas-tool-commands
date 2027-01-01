@@ -10,10 +10,11 @@ use Illuminate\Support\{Collection, Str};
 use ReflectionEnum;
 use ReflectionEnumBackedCase;
 use Symfony\Component\Finder\Finder;
-use Unwahas\Tool\Console\Commands\Concerns\ScansGitDiff;
+use Unwahas\Tool\Console\Commands\Concerns\{HandlesPreview, ScansGitDiff};
 
 class FindSort extends Command
 {
+    use HandlesPreview;
     use ScansGitDiff;
 
     protected $signature = 'find:sort
@@ -233,8 +234,12 @@ class FindSort extends Command
                             : $this->patchSortTest($testPaths[$firstRel], $tests[$firstRel], $short, $data['fqcn'], $allowed);
 
                         if ($patched) {
-                            $tests[$firstRel] = file_get_contents($testPaths[$firstRel]);
-                            $rows[] = [$class, $testFiles, '<info>FIXED</info>', count($allowed).' sorts added to test'];
+                            if ($this->isPreview()) {
+                                $rows[] = [$class, $testFiles, '<info>PREVIEW</info>', count($allowed).' sorts would be added to test'];
+                            } else {
+                                $tests[$firstRel] = file_get_contents($testPaths[$firstRel]);
+                                $rows[] = [$class, $testFiles, '<info>FIXED</info>', count($allowed).' sorts added to test'];
+                            }
 
                             continue;
                         }
@@ -747,6 +752,13 @@ class FindSort extends Command
             $new = preg_replace('/^(namespace [^;]+;\s*\n)/m', "$1\nuse {$enum};", $new, 1);
         }
 
+        if ($this->isPreview()) {
+            $line = substr_count(substr($src, 0, $pos), "\n") + 1;
+            $this->previewLocation($path, $line, 'would add allowed_sorts test');
+
+            return true;
+        }
+
         return file_put_contents($path, $new) !== false;
     }
 
@@ -806,6 +818,13 @@ class FindSort extends Command
 
         if ($fqcn && ! str_contains($new, "use {$fqcn};") && ! str_contains($new, '\\'.$short.'::class')) {
             $new = preg_replace('/^(namespace [^;]+;\s*\n)/m', "$1\nuse {$fqcn};", $new, 1);
+        }
+
+        if ($this->isPreview()) {
+            $line = substr_count(substr($src, 0, $pos), "\n") + 1;
+            $this->previewLocation($path, $line, 'would add allowed_sorts test');
+
+            return true;
         }
 
         return file_put_contents($path, $new) !== false;

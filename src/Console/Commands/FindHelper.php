@@ -6,11 +6,12 @@ namespace Unwahas\Tool\Console\Commands;
 
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
-use Unwahas\Tool\Console\Commands\Concerns\{HandlesIgnoreComments, ScansGitDiff, WritesCommandResult};
+use Unwahas\Tool\Console\Commands\Concerns\{HandlesIgnoreComments, HandlesPreview, ScansGitDiff, WritesCommandResult};
 
 class FindHelper extends Command
 {
     use HandlesIgnoreComments;
+    use HandlesPreview;
     use ScansGitDiff;
     use WritesCommandResult;
 

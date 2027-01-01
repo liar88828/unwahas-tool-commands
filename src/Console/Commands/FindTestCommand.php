@@ -9,10 +9,11 @@ use Illuminate\Support\Facades\{File, Route};
 use ReflectionClass;
 use ReflectionMethod;
 use Symfony\Component\Finder\{Finder, SplFileInfo};
-use Unwahas\Tool\Console\Commands\Concerns\{ScansGitDiff, WritesCommandResult};
+use Unwahas\Tool\Console\Commands\Concerns\{HandlesPreview, ScansGitDiff, WritesCommandResult};
 
 class FindTestCommand extends Command
 {
+    use HandlesPreview;
     use ScansGitDiff;
     use WritesCommandResult;
 
@@ -295,6 +296,13 @@ class FindTestCommand extends Command
 
         $outputName = pathinfo($resolved, PATHINFO_FILENAME).'-formatted.txt';
         $resultPath = $this->resolveResultDirectory().DIRECTORY_SEPARATOR.$outputName;
+
+        if ($this->isPreview()) {
+            $this->previewLocation($resultPath, null, 'would save formatted result');
+
+            return self::SUCCESS;
+        }
+
         File::ensureDirectoryExists(dirname($resultPath));
         File::put(
             $resultPath,
@@ -315,7 +323,8 @@ class FindTestCommand extends Command
             return self::FAILURE;
         }
 
-        $shouldFix = (bool) $this->option('fix');
+        $preview = $this->isPreview();
+        $shouldFix = $preview || (bool) $this->option('fix');
         $fixedFiles = 0;
         $violations = [];
         $files = File::allFiles($testPath);
@@ -348,9 +357,17 @@ class FindTestCommand extends Command
                 }
 
                 if ($updated !== $contents) {
-                    File::put($file->getPathname(), $updated);
+                    if ($preview) {
+                        $this->previewLocation(
+                            $file->getPathname(),
+                            $this->firstChangedLine($contents, $updated),
+                            'would rename generic property',
+                        );
+                    } else {
+                        File::put($file->getPathname(), $updated);
+                        $lines = preg_split('/\R/', $updated) ?: [];
+                    }
                     $fixedFiles++;
-                    $lines = preg_split('/\R/', $updated) ?: [];
                 }
             }
 
@@ -370,7 +387,7 @@ class FindTestCommand extends Command
         }
 
         if ($shouldFix && $fixedFiles > 0) {
-            $this->info("Fixed {$fixedFiles} test file(s).");
+            $this->info($preview ? "Preview: would fix {$fixedFiles} test file(s). No files were modified." : "Fixed {$fixedFiles} test file(s).");
         }
 
         if (empty($violations)) {

@@ -7,7 +7,7 @@ namespace Unwahas\Tool\Console\Commands;
 use Illuminate\Console\Command;
 use Illuminate\Routing\Route as RoutingRoute;
 use Illuminate\Support\Facades\{File, Route};
-use Unwahas\Tool\Console\Commands\Concerns\{HandlesIgnoreComments, ScansGitDiff, WritesCommandResult};
+use Unwahas\Tool\Console\Commands\Concerns\{HandlesIgnoreComments, HandlesPreview, ScansGitDiff, WritesCommandResult};
 
 /**
  * Find Inertia pages without a valid `Page.layout` breadcrumb definition.
@@ -15,6 +15,7 @@ use Unwahas\Tool\Console\Commands\Concerns\{HandlesIgnoreComments, ScansGitDiff,
 class FindLayout extends Command
 {
     use HandlesIgnoreComments;
+    use HandlesPreview;
     use ScansGitDiff;
     use WritesCommandResult;
 

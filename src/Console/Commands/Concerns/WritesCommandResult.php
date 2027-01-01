@@ -23,6 +23,12 @@ trait WritesCommandResult
         $targetFilename = $filename ?? class_basename($this).'.txt';
         $resultPath = $this->resolveResultDirectory().DIRECTORY_SEPARATOR.$targetFilename;
 
+        if ($this->hasOption('preview') && $this->option('preview')) {
+            $this->info("Preview: would save result to {$resultPath}");
+
+            return;
+        }
+
         File::ensureDirectoryExists(dirname($resultPath));
 
         $lines = [implode("\t", $headers)];

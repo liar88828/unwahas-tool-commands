@@ -7,10 +7,11 @@ namespace Unwahas\Tool\Console\Commands;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
 use RuntimeException;
-use Unwahas\Tool\Console\Commands\Concerns\ScansGitDiff;
+use Unwahas\Tool\Console\Commands\Concerns\{HandlesPreview, ScansGitDiff};
 
 class FindInertiaProps extends Command
 {
+    use HandlesPreview;
     use ScansGitDiff;
 
     protected $signature = 'find:inertia-props
@@ -119,7 +120,7 @@ class FindInertiaProps extends Command
         }
 
         // Scan only
-        if (! $this->option('execute')) {
+        if (! $this->option('execute') && ! $this->isPreview()) {
             $this->displayResult(
                 controller: $controller,
                 method: $method,
@@ -178,7 +179,30 @@ class FindInertiaProps extends Command
             return self::FAILURE;
         }
 
-        // Execute update
+        // Execute update (or preview)
+        if ($this->isPreview()) {
+            $original = File::exists($tsxPath) ? File::get($tsxPath) : '';
+            $this->previewLocation(
+                $tsxPath,
+                $this->firstChangedLine($original, (string) $result['updated_content']),
+                'would update Props type',
+            );
+
+            $this->displayResult(
+                controller: $controller,
+                method: $method,
+                controllerPath: $controllerRelativePath,
+                viewPath: $viewPath,
+                result: $result,
+                status: 'PREVIEW',
+            );
+
+            $this->newLine();
+            $this->components->info('Preview mode: no files were modified.');
+
+            return self::SUCCESS;
+        }
+
         File::put(
             $tsxPath,
             $result['updated_content'],
@@ -456,7 +480,7 @@ class FindInertiaProps extends Command
         }
 
         // INVALID / SCAN ONLY
-        if (! $this->option('execute')) {
+        if (! $this->option('execute') && ! $this->isPreview()) {
             $this->displayResult(
                 controller: $controller,
                 method: $method,
@@ -495,6 +519,26 @@ class FindInertiaProps extends Command
             );
 
             return 'skipped';
+        }
+
+        if ($this->isPreview()) {
+            $original = File::exists($tsxPath) ? File::get($tsxPath) : '';
+            $this->previewLocation(
+                $tsxPath,
+                $this->firstChangedLine($original, (string) $result['updated_content']),
+                'would update Props type',
+            );
+
+            $this->displayResult(
+                controller: $controller,
+                method: $method,
+                controllerPath: $controllerRelativePath,
+                viewPath: $viewPath,
+                result: $result,
+                status: 'PREVIEW',
+            );
+
+            return 'changed';
         }
 
         File::put(

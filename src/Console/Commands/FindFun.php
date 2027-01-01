@@ -8,11 +8,12 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Symfony\Component\Console\Formatter\OutputFormatter;
-use Unwahas\Tool\Console\Commands\Concerns\{HandlesIgnoreComments, ScansGitDiff};
+use Unwahas\Tool\Console\Commands\Concerns\{HandlesIgnoreComments, HandlesPreview, ScansGitDiff};
 
 class FindFun extends Command
 {
     use HandlesIgnoreComments;
+    use HandlesPreview;
     use ScansGitDiff;
 
     protected $signature = 'find:fun
@@ -31,7 +32,8 @@ class FindFun extends Command
     public function handle(): int
     {
         $resolve = (bool) $this->option('resolve');
-        $fix = $resolve || $this->option('fix');
+        $preview = $this->isPreview();
+        $fix = $resolve || $this->option('fix') || $preview;
         $onlyModels = (bool) $this->option('only');
         $found = [];
 
@@ -92,7 +94,7 @@ class FindFun extends Command
             : array_filter([app_path(), resource_path('views'), base_path('routes'), base_path('tests'), database_path()], 'is_dir');
 
         $this->newLine();
-        $this->info($fix ? 'Fixed usages:' : 'Usages:');
+        $this->info($preview ? 'Preview changes (no files modified):' : ($fix ? 'Fixed usages:' : 'Usages:'));
 
         $manual = [];
 
@@ -151,7 +153,7 @@ class FindFun extends Command
                 }
             }
 
-            if ($changed) {
+            if ($changed && ! $preview) {
                 File::put($path, implode("\n", $lines));
             }
         }
@@ -162,6 +164,13 @@ class FindFun extends Command
             foreach ($manual as [$p, $l, $t, $o]) {
                 $this->out($p, $l, $t, $o);
             }
+        }
+
+        if ($preview) {
+            $this->newLine();
+            $this->info('Preview mode: no files were modified.');
+
+            return self::SUCCESS;
         }
 
         if (! $fix) {
