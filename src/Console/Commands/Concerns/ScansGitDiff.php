@@ -18,7 +18,7 @@ trait ScansGitDiff
         $result = Process::path(base_path())->run('git status --porcelain');
 
         if (! $result->successful()) {
-            $this->error('Failed to read uncommitted git files: '.trim($result->errorOutput()));
+            $this->error('Failed to read uncommitted git files: ' . trim($result->errorOutput()));
 
             return null;
         }
@@ -51,7 +51,7 @@ trait ScansGitDiff
      */
     protected function normalizeRelativePath(string $absolutePath): string
     {
-        $base = rtrim(str_replace('\\', '/', base_path()), '/').'/';
+        $base = rtrim(str_replace('\\', '/', base_path()), '/') . '/';
         $normalized = str_replace('\\', '/', $absolutePath);
 
         if (str_starts_with($normalized, $base)) {

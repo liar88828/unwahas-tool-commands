@@ -39,16 +39,16 @@ abstract class TestCase extends Orchestra
      */
     protected function useTempBasePath(): string
     {
-        $dir = sys_get_temp_dir().DIRECTORY_SEPARATOR.'unwahas_tool_test_'.bin2hex(random_bytes(6));
+        $dir = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'unwahas_tool_test_' . bin2hex(random_bytes(6));
 
-        File::ensureDirectoryExists($dir.'/app/Http/Controllers');
-        File::ensureDirectoryExists($dir.'/app/Models');
-        File::ensureDirectoryExists($dir.'/app/Data');
-        File::ensureDirectoryExists($dir.'/resources/views');
-        File::ensureDirectoryExists($dir.'/resources/js/pages');
-        File::ensureDirectoryExists($dir.'/routes');
-        File::ensureDirectoryExists($dir.'/tests');
-        File::ensureDirectoryExists($dir.'/config');
+        File::ensureDirectoryExists($dir . '/app/Http/Controllers');
+        File::ensureDirectoryExists($dir . '/app/Models');
+        File::ensureDirectoryExists($dir . '/app/Data');
+        File::ensureDirectoryExists($dir . '/resources/views');
+        File::ensureDirectoryExists($dir . '/resources/js/pages');
+        File::ensureDirectoryExists($dir . '/routes');
+        File::ensureDirectoryExists($dir . '/tests');
+        File::ensureDirectoryExists($dir . '/config');
 
         $this->app->setBasePath($dir);
         $this->tempBasePath = $dir;
@@ -59,7 +59,7 @@ abstract class TestCase extends Orchestra
     protected function writeTempFile(string $relativePath, string $contents): string
     {
         $base = $this->tempBasePath ?? $this->useTempBasePath();
-        $fullPath = $base.DIRECTORY_SEPARATOR.str_replace(['/', '\\'], DIRECTORY_SEPARATOR, $relativePath);
+        $fullPath = $base . DIRECTORY_SEPARATOR . str_replace(['/', '\\'], DIRECTORY_SEPARATOR, $relativePath);
 
         File::ensureDirectoryExists(dirname($fullPath));
         File::put($fullPath, $contents);

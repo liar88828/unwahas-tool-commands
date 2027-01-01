@@ -55,13 +55,13 @@ class FindDataDoc extends Command
                 $params = [];
                 $new = preg_replace_callback($inline, function ($x) use (&$params) {
                     [, $inner, $attrs, $null, $container, $prop] = $x;
-                    $inner = preg_match('/^\s*\w+\s*,/', $inner) ? trim($inner) : 'int, '.trim($inner);
-                    $params[] = "@param {$container}<{$inner}>".($null ? '|null' : '')." \${$prop}";
+                    $inner = preg_match('/^\s*\w+\s*,/', $inner) ? trim($inner) : 'int, ' . trim($inner);
+                    $params[] = "@param {$container}<{$inner}>" . ($null ? '|null' : '') . " \${$prop}";
 
-                    return $attrs."public {$null}{$container} \${$prop}";
+                    return $attrs . "public {$null}{$container} \${$prop}";
                 }, $new);
 
-                $lines = collect($params)->map(fn ($p) => "     * {$p}")->implode("\n");
+                $lines = collect($params)->map(fn($p) => "     * {$p}")->implode("\n");
 
                 $new = preg_match('/\*\/\s*public function __construct/s', $new)
                     ? preg_replace('/(\/\*\*(?:(?!\*\/).)*?)\s*\*\/(\s*public function __construct)/s', "$1\n{$lines}\n     */$2", $new, 1)
@@ -78,7 +78,7 @@ class FindDataDoc extends Command
             // 2. Collection/array promoted prop with no @param at all
             if (preg_match($ctor, $new, $c) && preg_match_all($typed, $c[2], $props, PREG_SET_ORDER)) {
                 foreach ($props as [, $type, $prop]) {
-                    if (preg_match('/@param\b[^$]*\$'.$prop.'\b/', $c[1])) {
+                    if (preg_match('/@param\b[^$]*\$' . $prop . '\b/', $c[1])) {
                         continue;
                     }
                     $head();

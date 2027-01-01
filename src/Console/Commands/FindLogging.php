@@ -95,7 +95,7 @@ class FindLogging extends Command
                 continue;
             }
 
-            $relativePath = 'resources/js/'.str_replace('\\', '/', $file->getRelativePathname());
+            $relativePath = 'resources/js/' . str_replace('\\', '/', $file->getRelativePathname());
             $lines = preg_split('/\r\n|\r|\n/', $file->getContents()) ?: [];
             $catchDepth = 0;
             $pendingCatch = false;
@@ -137,8 +137,8 @@ class FindLogging extends Command
 
                     $rows[] = [
                         'JS',
-                        "{$relativePath}:".($index + 1),
-                        $match[1].'()',
+                        "{$relativePath}:" . ($index + 1),
+                        $match[1] . '()',
                         $this->truncateSnippet($trimmed),
                     ];
                 }
@@ -171,7 +171,7 @@ class FindLogging extends Command
                 continue;
             }
 
-            $relativePath = 'app/'.str_replace('\\', '/', $file->getRelativePathname());
+            $relativePath = 'app/' . str_replace('\\', '/', $file->getRelativePathname());
             $lines = preg_split('/\r\n|\r|\n/', $file->getContents()) ?: [];
             $tokens = token_get_all($file->getContents());
             $rows = array_merge($rows, $this->findPhpLogsOutsideCatch($tokens, $lines, $relativePath));
@@ -359,6 +359,6 @@ class FindLogging extends Command
             return $snippet;
         }
 
-        return mb_substr($snippet, 0, $maxLength - 3).'...';
+        return mb_substr($snippet, 0, $maxLength - 3) . '...';
     }
 }

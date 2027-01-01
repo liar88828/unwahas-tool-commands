@@ -34,17 +34,17 @@ class FindLog extends Command
         $noTest = [];
 
         $tests = $this->option('test')
-            ? collect(File::allFiles(base_path('tests')))->map(fn ($f) => $f->getFilename())->all()
+            ? collect(File::allFiles(base_path('tests')))->map(fn($f) => $f->getFilename())->all()
             : [];
 
         foreach (File::allFiles(app_path('Models')) as $file) {
             if ($diffFiles !== null && ! isset($diffFiles[$this->normalizeRelativePath($file->getPathname())])) {
                 continue;
             }
-            $class = 'App\\Models\\'.str_replace(
+            $class = 'App\\Models\\' . str_replace(
                 ['/', '\\', '.php'],
                 ['\\', '\\', ''],
-                $file->getRelativePathname()
+                $file->getRelativePathname(),
             );
 
             if (! class_exists($class) || ! is_subclass_of($class, Model::class)) {
@@ -58,19 +58,19 @@ class FindLog extends Command
             }
 
             $hasLog = collect(class_uses_recursive($class))
-                ->contains(fn ($trait) => class_basename($trait) === 'LogsActivity');
+                ->contains(fn($trait) => class_basename($trait) === 'LogsActivity');
 
             if (! $hasLog) {
                 $noLog[] = [$class, $file->getRelativePathname()];
             }
 
-            if ($this->option('test') && ! in_array(class_basename($class).'Test.php', $tests, true)) {
+            if ($this->option('test') && ! in_array(class_basename($class) . 'Test.php', $tests, true)) {
                 $noTest[] = [$class, $file->getRelativePathname()];
             }
         }
 
         if ($noLog) {
-            $this->warn(count($noLog).' model(s) without LogsActivity:');
+            $this->warn(count($noLog) . ' model(s) without LogsActivity:');
             $this->table(['Model', 'File'], $noLog);
         } else {
             $this->info('All models use LogsActivity.');
@@ -78,7 +78,7 @@ class FindLog extends Command
 
         if ($this->option('test')) {
             if ($noTest) {
-                $this->warn(count($noTest).' model(s) without a test file:');
+                $this->warn(count($noTest) . ' model(s) without a test file:');
                 $this->table(['Model', 'File'], $noTest);
             } else {
                 $this->info('All models have a test file.');
@@ -86,10 +86,10 @@ class FindLog extends Command
         }
 
         $resultRows = array_merge(
-            array_map(fn (array $row): array => ['Missing LogsActivity', $row[0], $row[1]], $noLog),
-            array_map(fn (array $row): array => ['Missing Test', $row[0], $row[1]], $noTest),
+            array_map(fn(array $row): array => ['Missing LogsActivity', $row[0], $row[1]], $noLog),
+            array_map(fn(array $row): array => ['Missing Test', $row[0], $row[1]], $noTest),
         );
-        $summary = count($noLog).' model(s) without LogsActivity, '.count($noTest).' model(s) without test.';
+        $summary = count($noLog) . ' model(s) without LogsActivity, ' . count($noTest) . ' model(s) without test.';
         $this->writeResultIfRequested(['Issue', 'Model', 'File'], $resultRows, $summary);
 
         return ($noLog || $noTest) ? self::FAILURE : self::SUCCESS;

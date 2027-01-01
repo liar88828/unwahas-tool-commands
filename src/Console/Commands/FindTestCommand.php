@@ -151,15 +151,15 @@ class FindTestCommand extends Command
         $this->writeResultIfRequested(
             ['Class', 'Method', 'Status', 'Test Count'],
             $this->resultRows,
-            $summary
+            $summary,
         );
     }
 
     protected function scanRelations(): int
     {
         $tests = collect(File::allFiles(base_path((string) $this->option('path'))))
-            ->filter(fn (SplFileInfo $f): bool => $f->getExtension() === 'php')
-            ->groupBy(fn (SplFileInfo $f): string => $f->getFilename());
+            ->filter(fn(SplFileInfo $f): bool => $f->getExtension() === 'php')
+            ->groupBy(fn(SplFileInfo $f): string => $f->getFilename());
 
         $missing = [];
         $checked = 0;
@@ -179,31 +179,31 @@ class FindTestCommand extends Command
 
                 $method = $m[1];
                 $prev = trim($lines[$i - 1] ?? '');
-                $window = $line.' '.($lines[$i + 1] ?? '')
-                    .(preg_match('/^(\/\/|\*|#)/', $prev) ? ' '.$prev : '');
+                $window = $line . ' ' . ($lines[$i + 1] ?? '')
+                    . (preg_match('/^(\/\/|\*|#)/', $prev) ? ' ' . $prev : '');
 
                 $marked = stripos($window, self::RELATION_MARKER) !== false;
-                $isRelation = (bool) preg_match('/\)\s*:\s*\??('.self::RELATION_TYPES.')\b/', $window);
+                $isRelation = (bool) preg_match('/\)\s*:\s*\??(' . self::RELATION_TYPES . ')\b/', $window);
 
                 if (! $marked && ! ($this->option('all') && $isRelation)) {
                     continue;
                 }
 
                 $checked++;
-                $testFiles = $tests->get($model.'Test.php');
+                $testFiles = $tests->get($model . 'Test.php');
 
                 if (! $testFiles) {
-                    $missing[] = [$model, $method, 'no '.$model.'Test.php'];
+                    $missing[] = [$model, $method, 'no ' . $model . 'Test.php'];
 
                     continue;
                 }
 
                 $found = $testFiles->contains(
-                    fn (SplFileInfo $t): bool => (bool) preg_match('/(->|\'|")'.preg_quote($method, '/').'\b/', $t->getContents())
+                    fn(SplFileInfo $t): bool => (bool) preg_match('/(->|\'|")' . preg_quote($method, '/') . '\b/', $t->getContents()),
                 );
 
                 if (! $found) {
-                    $missing[] = [$model, $method, 'not referenced in '.$model.'Test.php'];
+                    $missing[] = [$model, $method, 'not referenced in ' . $model . 'Test.php'];
                 }
             }
         }
@@ -220,7 +220,7 @@ class FindTestCommand extends Command
             return self::SUCCESS;
         }
 
-        $this->warn(count($missing).' relation(s) without test:');
+        $this->warn(count($missing) . ' relation(s) without test:');
         $this->table(['Model', 'Relation', 'Problem'], $missing);
 
         return self::FAILURE;
@@ -273,7 +273,7 @@ class FindTestCommand extends Command
 
             $summaryMessage = implode(' ', array_slice($messageLines, 0, 3));
             if (mb_strlen($summaryMessage) > 160) {
-                $summaryMessage = mb_substr($summaryMessage, 0, 157).'...';
+                $summaryMessage = mb_substr($summaryMessage, 0, 157) . '...';
             }
 
             $index = count($rows) + 1;
@@ -281,21 +281,21 @@ class FindTestCommand extends Command
 
             $reportLines[] = "[{$index}] {$header}";
             $reportLines[] = "    Location : {$location}";
-            $reportLines[] = '    Error    : '.($summaryMessage !== '' ? $summaryMessage : '-');
+            $reportLines[] = '    Error    : ' . ($summaryMessage !== '' ? $summaryMessage : '-');
             $reportLines[] = '';
         }
 
         if (empty($rows)) {
-            $this->warn('No FAILED test blocks found in '.$resolved);
+            $this->warn('No FAILED test blocks found in ' . $resolved);
 
             return self::SUCCESS;
         }
 
-        $this->error(count($rows).' failed test(s) parsed:');
+        $this->error(count($rows) . ' failed test(s) parsed:');
         $this->table(['#', 'Test', 'Location', 'Error'], $rows);
 
-        $outputName = pathinfo($resolved, PATHINFO_FILENAME).'-formatted.txt';
-        $resultPath = $this->resolveResultDirectory().DIRECTORY_SEPARATOR.$outputName;
+        $outputName = pathinfo($resolved, PATHINFO_FILENAME) . '-formatted.txt';
+        $resultPath = $this->resolveResultDirectory() . DIRECTORY_SEPARATOR . $outputName;
 
         if ($this->isPreview()) {
             $this->previewLocation($resultPath, null, 'would save formatted result');
@@ -306,7 +306,7 @@ class FindTestCommand extends Command
         File::ensureDirectoryExists(dirname($resultPath));
         File::put(
             $resultPath,
-            'Total failed test(s): '.count($rows).PHP_EOL.str_repeat('=', 60).PHP_EOL.PHP_EOL.implode(PHP_EOL, $reportLines)
+            'Total failed test(s): ' . count($rows) . PHP_EOL . str_repeat('=', 60) . PHP_EOL . PHP_EOL . implode(PHP_EOL, $reportLines),
         );
 
         $this->info("Saved formatted result to {$resultPath}");
@@ -344,7 +344,7 @@ class FindTestCommand extends Command
 
             $resolvedMap = [];
             foreach (['service', 'controller'] as $genericKey) {
-                if (preg_match('/\$this->'.$genericKey.'\s*=\s*(?:new\s+([A-Za-z0-9_]+)\b|app\(\s*([A-Za-z0-9_]+)::class\s*\))/', $contents, $classMatch)) {
+                if (preg_match('/\$this->' . $genericKey . '\s*=\s*(?:new\s+([A-Za-z0-9_]+)\b|app\(\s*([A-Za-z0-9_]+)::class\s*\))/', $contents, $classMatch)) {
                     $className = $classMatch[1] !== '' ? $classMatch[1] : $classMatch[2];
                     $resolvedMap[$genericKey] = lcfirst($className);
                 }
@@ -353,7 +353,7 @@ class FindTestCommand extends Command
             if ($shouldFix && ! empty($resolvedMap)) {
                 $updated = $contents;
                 foreach ($resolvedMap as $genericKey => $specificProp) {
-                    $updated = (string) preg_replace('/\$this->'.preg_quote($genericKey, '/').'\b/', '$this->'.$specificProp, $updated);
+                    $updated = (string) preg_replace('/\$this->' . preg_quote($genericKey, '/') . '\b/', '$this->' . $specificProp, $updated);
                 }
 
                 if ($updated !== $contents) {
@@ -377,9 +377,9 @@ class FindTestCommand extends Command
                 }
 
                 $genericKey = $match[1];
-                $generic = '$this->'.$genericKey;
+                $generic = '$this->' . $genericKey;
                 $suggested = isset($resolvedMap[$genericKey])
-                    ? '$this->'.$resolvedMap[$genericKey]
+                    ? '$this->' . $resolvedMap[$genericKey]
                     : 'specific name (e.g. $this->pimpinanService)';
 
                 $violations[] = [$relativePath, $i + 1, $generic, $suggested];
@@ -396,7 +396,7 @@ class FindTestCommand extends Command
             return self::SUCCESS;
         }
 
-        $summary = count($violations).' generic $this->service/$this->controller usage(s) found.';
+        $summary = count($violations) . ' generic $this->service/$this->controller usage(s) found.';
         $this->warn($summary);
         $this->table(['File', 'Line', 'Property', 'Suggested'], $violations);
 
@@ -404,7 +404,7 @@ class FindTestCommand extends Command
             ['File', 'Line', 'Property', 'Suggested'],
             $violations,
             $summary,
-            'FindTestCommand-test-check.txt'
+            'FindTestCommand-test-check.txt',
         );
 
         return self::FAILURE;
@@ -412,7 +412,7 @@ class FindTestCommand extends Command
 
     protected function scanDirectory(string $dir, string $testPath, bool $emptyOnly, bool $errorOnly = false): int
     {
-        $finder = (new Finder)->files()->in($dir)->name('*.php');
+        $finder = (new Finder())->files()->in($dir)->name('*.php');
         $emptyCount = 0;
         $missingLabel = $errorOnly ? 'no error test found' : 'no test found';
 
@@ -454,7 +454,7 @@ class FindTestCommand extends Command
                     $lines[] = "  <fg=red>✗</> {$m->getName()}()  -- {$missingLabel}";
                     $this->resultRows[] = [$class, $m->getName(), 'MISSING', 0];
                 } elseif (! $emptyOnly) {
-                    $lines[] = "  <fg=green>✓</> {$m->getName()}()  -- {$count} ".($errorOnly ? 'error test(s)' : 'test(s)');
+                    $lines[] = "  <fg=green>✓</> {$m->getName()}()  -- {$count} " . ($errorOnly ? 'error test(s)' : 'test(s)');
                     foreach ($callers as $c) {
                         $lines[] = "      {$c['file']} :: {$c['test']}";
                     }
@@ -483,7 +483,7 @@ class FindTestCommand extends Command
         }
 
         $expectedName = "{$shortClassName}ErrorTest.php";
-        $finder = (new Finder)->files()->in($testPath)->name($expectedName);
+        $finder = (new Finder())->files()->in($testPath)->name($expectedName);
 
         return $finder->hasResults();
     }
@@ -534,7 +534,7 @@ class FindTestCommand extends Command
             ]));
         }
 
-        $finder = (new Finder)->files()->in($testPath)->name('*.php');
+        $finder = (new Finder())->files()->in($testPath)->name('*.php');
         $usePest = (bool) $this->option('pest');
 
         foreach ($finder as $file) {
@@ -580,23 +580,23 @@ class FindTestCommand extends Command
             preg_match_all('/(?:^|\s)(?:test|it)\s*\(\s*([\'"])([^\'"]+)\1/m', $content, $matches, PREG_OFFSET_CAPTURE);
 
             return array_map(
-                static fn (array $match, int $i): array => [
+                static fn(array $match, int $i): array => [
                     'name' => $matches[2][$i][0],
                     'offset' => $match[1],
                 ],
                 $matches[0],
-                array_keys($matches[0])
+                array_keys($matches[0]),
             );
         }
 
         preg_match_all('/public\s+function\s+(test_\w+)\s*\([^)]*\)\s*:?\s*\w*\s*\{/', $content, $matches, PREG_OFFSET_CAPTURE);
 
         return array_map(
-            static fn (array $match): array => [
+            static fn(array $match): array => [
                 'name' => $match[0],
                 'offset' => $match[1],
             ],
-            $matches[1]
+            $matches[1],
         );
     }
 
@@ -639,7 +639,7 @@ class FindTestCommand extends Command
                     }
                 }
 
-                $uri = '/'.ltrim($route->uri(), '/');
+                $uri = '/' . ltrim($route->uri(), '/');
                 if ($uri !== '/' && ! str_contains($uri, '{')) {
                     foreach ($httpVerbs as $verb) {
                         $needles[] = "->{$verb}('{$uri}'";
@@ -701,6 +701,6 @@ class FindTestCommand extends Command
             return null;
         }
 
-        return $nsMatch[1].'\\'.$classMatch[1];
+        return $nsMatch[1] . '\\' . $classMatch[1];
     }
 }

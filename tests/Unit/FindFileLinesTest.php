@@ -11,7 +11,7 @@ final class FindFileLinesTest extends TestCase
     public function testWarnsOnMissingPathAndUsesViewMaxForViews(): void
     {
         $this->useTempBasePath();
-        $this->writeTempFile('resources/views/tall.blade.php', "<div>\n".str_repeat("<p>line</p>\n", 15));
+        $this->writeTempFile('resources/views/tall.blade.php', "<div>\n" . str_repeat("<p>line</p>\n", 15));
 
         $this->artisan('find:file-lines', [
             '--path' => ['resources/views', 'non-existent-dir'],

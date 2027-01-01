@@ -40,7 +40,7 @@ class FindFun extends Command
         $found = [];
 
         $only = array_values(array_filter(
-            array_map(fn ($m) => strtolower((string) $m), (array) $this->option('model'))
+            array_map(fn($m) => strtolower((string) $m), (array) $this->option('model')),
         ));
 
         if ($this->input->hasParameterOption('--model') && ! $only) {
@@ -71,7 +71,7 @@ class FindFun extends Command
                     continue;
                 }
 
-                if (preg_match('/function\s+([a-z0-9]+(?:_[a-z0-9]+)+)\s*\(\s*\)\s*:\s*(?:'.self::REL.')\b/', $text, $m)) {
+                if (preg_match('/function\s+([a-z0-9]+(?:_[a-z0-9]+)+)\s*\(\s*\)\s*:\s*(?:' . self::REL . ')\b/', $text, $m)) {
                     $found[$m[1]] = Str::camel($m[1]);
                     $this->out($file->getPathname(), $i + 1, $text, $m[1]);
                 }
@@ -87,13 +87,13 @@ class FindFun extends Command
         }
 
         $resultRows = array_map(
-            static fn (string $old, string $new): array => [$old, $new],
+            static fn(string $old, string $new): array => [$old, $new],
             array_keys($found),
             array_values($found),
         );
 
         if ($onlyModels && ! $fix) {
-            $summary = count($found).' relation(s) found in models. Run with --fix to rename.';
+            $summary = count($found) . ' relation(s) found in models. Run with --fix to rename.';
             $this->newLine();
             $this->warn($summary);
             $this->writeResultIfRequested(['Old Relation', 'CamelCase'], $resultRows, $summary);
@@ -110,7 +110,7 @@ class FindFun extends Command
 
         $manual = [];
 
-        $allFiles = collect($dirs)->flatMap(fn (string $dir): array => File::allFiles($dir));
+        $allFiles = collect($dirs)->flatMap(fn(string $dir): array => File::allFiles($dir));
 
         foreach ($allFiles as $file) {
             if (! Str::endsWith($file->getFilename(), '.php')) {
@@ -126,18 +126,18 @@ class FindFun extends Command
             $changed = false;
 
             foreach ($lines as $i => $text) {
-                $isLoader = (bool) preg_match('/\b(?:'.self::LOADERS.')\s*\(/', $text);
+                $isLoader = (bool) preg_match('/\b(?:' . self::LOADERS . ')\s*\(/', $text);
 
                 foreach ($found as $old => $new) {
-                    $code = '/(function\s+|->|::)'.$old.'\b/';
-                    $str = '/([\'"])[^\'"]*(?<!\w)'.$old.'(?!\w)[^\'"]*\1/';
+                    $code = '/(function\s+|->|::)' . $old . '\b/';
+                    $str = '/([\'"])[^\'"]*(?<!\w)' . $old . '(?!\w)[^\'"]*\1/';
                     $before = $text;
                     $hit = false;
 
                     if (preg_match($code, $text)) {
                         $hit = true;
                         if ($fix) {
-                            $text = preg_replace($code, '$1'.$new, $text);
+                            $text = preg_replace($code, '$1' . $new, $text);
                         }
                     }
 
@@ -145,8 +145,8 @@ class FindFun extends Command
                         if ($resolve && $isLoader) {
                             $text = preg_replace_callback(
                                 $str,
-                                fn (array $m): string => (string) preg_replace('/(?<!\w)'.$old.'(?!\w)/', $new, $m[0]),
-                                $text
+                                fn(array $m): string => (string) preg_replace('/(?<!\w)' . $old . '(?!\w)/', $new, $m[0]),
+                                $text,
                             );
                             $hit = true;
                         } else {
@@ -157,7 +157,7 @@ class FindFun extends Command
                     if ($hit) {
                         $this->out($path, $i + 1, $before, $old);
                         if ($text !== $before) {
-                            $this->line('  → '.trim(OutputFormatter::escape($text)));
+                            $this->line('  → ' . trim(OutputFormatter::escape($text)));
                             $lines[$i] = $text;
                             $changed = true;
                         }
@@ -172,7 +172,7 @@ class FindFun extends Command
 
         if ($manual) {
             $this->newLine();
-            $this->warn('String usages left unchanged (check manually'.($resolve ? ', not inside with/load/whereHas' : ', use --resolve').'):');
+            $this->warn('String usages left unchanged (check manually' . ($resolve ? ', not inside with/load/whereHas' : ', use --resolve') . '):');
             foreach ($manual as [$p, $l, $t, $o]) {
                 $this->out($p, $l, $t, $o);
             }
@@ -188,7 +188,7 @@ class FindFun extends Command
         }
 
         if (! $fix) {
-            $summary = count($found).' relation(s) found. Run with --fix or --resolve.';
+            $summary = count($found) . ' relation(s) found. Run with --fix or --resolve.';
             $this->newLine();
             $this->warn($summary);
             $this->writeResultIfRequested(['Old Relation', 'CamelCase'], $resultRows, $summary);
@@ -196,7 +196,7 @@ class FindFun extends Command
             return self::FAILURE;
         }
 
-        $this->writeResultIfRequested(['Old Relation', 'CamelCase'], $resultRows, count($found).' relation(s) processed.');
+        $this->writeResultIfRequested(['Old Relation', 'CamelCase'], $resultRows, count($found) . ' relation(s) processed.');
 
         return self::SUCCESS;
     }
@@ -216,7 +216,7 @@ class FindFun extends Command
 
     private function out(string $path, int $line, string $text, string $old): void
     {
-        $this->line($this->rel($path).':'.$line);
-        $this->line('    '.str_replace($old, "<fg=red>{$old}</>", trim(OutputFormatter::escape($text))));
+        $this->line($this->rel($path) . ':' . $line);
+        $this->line('    ' . str_replace($old, "<fg=red>{$old}</>", trim(OutputFormatter::escape($text))));
     }
 }

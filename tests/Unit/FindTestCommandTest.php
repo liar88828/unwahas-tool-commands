@@ -12,7 +12,7 @@ final class FindTestCommandTest extends TestCase
     public function testFindSingleMethodAndScanRelationsAndFormatErrorFile(): void
     {
         $base = $this->useTempBasePath();
-        config()->set('unwahas-tool-config.result_path', $base.'/results');
+        config()->set('unwahas-tool-config.result_path', $base . '/results');
 
         $this->writeTempFile('tests/Feature/ExampleCallerTest.php', <<<'PHP'
 <?php
@@ -62,7 +62,7 @@ TXT);
             ->expectsOutputToContain('1 failed test(s) parsed:')
             ->assertExitCode(0);
 
-        self::assertFileExists($base.'/results/raw-errors-formatted.txt');
+        self::assertFileExists($base . '/results/raw-errors-formatted.txt');
     }
 
     public function testCheckTestPropertiesFixRenamesGenericService(): void
@@ -95,7 +95,7 @@ PHP);
     public function testScanAllScanDirectoryErrorModePestAndExceptTest(): void
     {
         $base = $this->useTempBasePath();
-        config()->set('unwahas-tool-config.result_path', $base.'/results');
+        config()->set('unwahas-tool-config.result_path', $base . '/results');
 
         $ctrlPath = $this->writeTempFile('app/Http/Controllers/SampleScanController.php', <<<'PHP'
 <?php

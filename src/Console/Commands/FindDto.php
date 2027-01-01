@@ -75,7 +75,7 @@ class FindDto extends Command
 
             foreach ($controllerFinder as $ctrlFile) {
                 $ctrlCode = $this->readFile($ctrlFile->getRealPath());
-                $ctrlRel = 'app/Http/Controllers/'.str_replace('\\', '/', $ctrlFile->getRelativePathname());
+                $ctrlRel = 'app/Http/Controllers/' . str_replace('\\', '/', $ctrlFile->getRelativePathname());
                 $ctrlChanged = $diffFiles !== null && isset($diffFiles[$this->normalizeRelativePath($ctrlFile->getRealPath())]);
 
                 foreach ($this->extractInertiaRenders($ctrlCode) as $render) {
@@ -103,7 +103,7 @@ class FindDto extends Command
                         continue;
                     }
 
-                    $viewRel = 'resources/js/pages/'.str_replace('\\', '/', ltrim(str_replace($pagesDir, '', $pageFile), '/\\'));
+                    $viewRel = 'resources/js/pages/' . str_replace('\\', '/', ltrim(str_replace($pagesDir, '', $pageFile), '/\\'));
                     $pageToController[$viewRel] = $ctrlLocation;
 
                     $propsArg = trim($render['propsArg']);
@@ -248,7 +248,7 @@ class FindDto extends Command
                     }
 
                     $viewLocation = $this->formatViewLine($code, $viewRel, $propName);
-                    if (preg_match('/^\s*'.preg_quote($propName, '/').'\??\s*:/m', $code, $pm, PREG_OFFSET_CAPTURE)
+                    if (preg_match('/^\s*' . preg_quote($propName, '/') . '\??\s*:/m', $code, $pm, PREG_OFFSET_CAPTURE)
                         && $this->hasIgnoreComment($code, $pm[0][1])) {
                         continue;
                     }
@@ -289,7 +289,7 @@ class FindDto extends Command
                 $ctrlCode = $ctrlPath !== null ? $this->readFile($ctrlPath) : null;
                 $ctrlMethod = $ctrlCode !== null ? $this->extractNamedMethod($ctrlCode, $swr['method']) : null;
                 $ctrlLocation = $ctrlPath !== null
-                    ? 'app/Http/Controllers/'.str_replace('\\', '/', ltrim(str_replace($controllersDir, '', $ctrlPath), '/\\')).($ctrlMethod !== null ? ":{$ctrlMethod['line']}" : '')
+                    ? 'app/Http/Controllers/' . str_replace('\\', '/', ltrim(str_replace($controllersDir, '', $ctrlPath), '/\\')) . ($ctrlMethod !== null ? ":{$ctrlMethod['line']}" : '')
                     : "{$swr['controller']}::{$swr['method']}";
 
                 // Step 2: Check TSX import & generated TS
@@ -383,7 +383,7 @@ class FindDto extends Command
         }
 
         $headers = ['View:Line', 'Controller:Line', 'Prop / Type', 'Status'];
-        $summary = count($rows)." row(s), {$problemCount} problem(s) found.";
+        $summary = count($rows) . " row(s), {$problemCount} problem(s) found.";
         $this->table($headers, $rows);
         $this->info($summary);
         $this->writeResultIfRequested($headers, $rows, $summary);
@@ -423,7 +423,7 @@ class FindDto extends Command
             $className = $m[1];
             $index[$className] = [
                 'path' => $file->getRealPath(),
-                'relative' => 'app/Data/'.str_replace('\\', '/', $file->getRelativePathname()),
+                'relative' => 'app/Data/' . str_replace('\\', '/', $file->getRelativePathname()),
                 'hasTypeScript' => (bool) preg_match('/#\[\s*TypeScript\b/', $code),
                 'extendsData' => true,
                 'props' => $this->extractDtoProperties($code),
@@ -518,7 +518,7 @@ class FindDto extends Command
 
             $contents = $this->readFile($file->getRealPath());
             $relative = str_replace('\\', '/', $file->getRelativePathname());
-            $importPath = '@/generated/generated.ts/'.preg_replace('/(?:\/index)?\.ts$/', '', $relative);
+            $importPath = '@/generated/generated.ts/' . preg_replace('/(?:\/index)?\.ts$/', '', $relative);
 
             if (preg_match_all('/^\s*export\s+(?:type|interface)\s+(\w+)/m', $contents, $matches)) {
                 foreach ($matches[1] as $typeName) {
@@ -571,7 +571,7 @@ class FindDto extends Command
 
     private function formatViewLine(string $tsxCode, string $viewRel, string $propName): string
     {
-        if (preg_match('/^\s*'.preg_quote($propName, '/').'\??\s*:/m', $tsxCode, $m, PREG_OFFSET_CAPTURE)) {
+        if (preg_match('/^\s*' . preg_quote($propName, '/') . '\??\s*:/m', $tsxCode, $m, PREG_OFFSET_CAPTURE)) {
             $line = substr_count($tsxCode, "\n", 0, $m[0][1]) + 1;
 
             return "{$viewRel}:{$line}";
@@ -644,7 +644,7 @@ class FindDto extends Command
         if ($propsInterface !== null) {
             $name = preg_quote($propsInterface, '/');
 
-            if (preg_match('/(?:interface\s+'.$name.'\s*\{|type\s+'.$name.'\s*=\s*\{)/', $tsxCode, $m, PREG_OFFSET_CAPTURE)) {
+            if (preg_match('/(?:interface\s+' . $name . '\s*\{|type\s+' . $name . '\s*=\s*\{)/', $tsxCode, $m, PREG_OFFSET_CAPTURE)) {
                 $bracePos = strpos($tsxCode, '{', $m[0][1]);
 
                 if ($bracePos !== false) {
@@ -779,7 +779,7 @@ class FindDto extends Command
         if (preg_match('/^\(([^)]+)\)(?:\[\])?(?:\s*\|\s*(?:null|undefined))*$/', $rawType, $um)) {
             $unionParts = array_map('trim', explode('|', $um[1]));
             $allDto = collect($unionParts)->every(
-                fn (string $p): bool => (bool) preg_match('/^[A-Z]\w*Data$/', $p)
+                fn(string $p): bool => (bool) preg_match('/^[A-Z]\w*Data$/', $p),
             );
             if ($allDto) {
                 return true;
@@ -838,7 +838,7 @@ class FindDto extends Command
         if (str_starts_with($propsArg, 'compact(')) {
             if (preg_match_all('/[\'"](\w+)[\'"]/', $propsArg, $m)) {
                 foreach ($m[1] as $varName) {
-                    $props[$varName] = $this->resolveLocalVariable('$'.$varName, $methodBody);
+                    $props[$varName] = $this->resolveLocalVariable('$' . $varName, $methodBody);
                 }
             }
 
@@ -866,7 +866,7 @@ class FindDto extends Command
         if (preg_match('/^\$(\w+)$/', $expr, $m)) {
             $var = preg_quote($m[1], '/');
 
-            if (preg_match('/\$'.$var.'\s*=\s*([^;]+);/s', $methodBody, $assign)) {
+            if (preg_match('/\$' . $var . '\s*=\s*([^;]+);/s', $methodBody, $assign)) {
                 return trim($assign[1]);
             }
         }
@@ -997,7 +997,7 @@ class FindDto extends Command
                 $sub = $this->extractNamedMethod($target['fullCode'], $calledMethod);
 
                 if ($sub !== null) {
-                    $body .= "\n".$sub['body'];
+                    $body .= "\n" . $sub['body'];
                 }
             }
         }
@@ -1046,7 +1046,7 @@ class FindDto extends Command
 
     private function codeReferencesDto(string $code, string $dtoName): bool
     {
-        return (bool) preg_match('/\b'.preg_quote($dtoName, '/').'\b/', $code);
+        return (bool) preg_match('/\b' . preg_quote($dtoName, '/') . '\b/', $code);
     }
 
     /**
@@ -1056,7 +1056,7 @@ class FindDto extends Command
      */
     private function resolveServiceMethod(string $ctrlCode, string $propertyName, string $methodName): ?array
     {
-        $propPattern = '/(?:protected|private|public)\s+(?:readonly\s+)?(\??[A-Za-z_\\\\]\w*)\s+\$'.preg_quote($propertyName, '/').'\b/';
+        $propPattern = '/(?:protected|private|public)\s+(?:readonly\s+)?(\??[A-Za-z_\\\\]\w*)\s+\$' . preg_quote($propertyName, '/') . '\b/';
 
         if (! preg_match($propPattern, $ctrlCode, $m)) {
             return null;
@@ -1065,7 +1065,7 @@ class FindDto extends Command
         $shortOrFqcn = ltrim($m[1], '?\\');
         $fqcn = $this->resolveImportedClass($ctrlCode, $shortOrFqcn);
 
-        $relativePath = str_replace('\\', '/', preg_replace('/^App\\\\/', 'app/', $fqcn)).'.php';
+        $relativePath = str_replace('\\', '/', preg_replace('/^App\\\\/', 'app/', $fqcn)) . '.php';
         $fullPath = base_path($relativePath);
 
         if (! File::exists($fullPath)) {
@@ -1098,7 +1098,7 @@ class FindDto extends Command
         }
 
         // Direct use statement: `use App\Http\Services\AlurPendaftaranService;`
-        if (preg_match('/^\s*use\s+([^;{]+\\\\'.preg_quote($typeName, '/').')\s*;/m', $code, $m)) {
+        if (preg_match('/^\s*use\s+([^;{]+\\\\' . preg_quote($typeName, '/') . ')\s*;/m', $code, $m)) {
             return trim($m[1]);
         }
 
@@ -1117,7 +1117,7 @@ class FindDto extends Command
 
         // Fallback: check common service namespaces
         foreach (["App\\Http\\Services\\{$typeName}", "App\\Services\\{$typeName}"] as $candidate) {
-            $rel = str_replace('\\', '/', preg_replace('/^App\\\\/', 'app/', $candidate)).'.php';
+            $rel = str_replace('\\', '/', preg_replace('/^App\\\\/', 'app/', $candidate)) . '.php';
             if (File::exists(base_path($rel))) {
                 return $candidate;
             }
@@ -1133,7 +1133,7 @@ class FindDto extends Command
      */
     private function extractNamedMethod(string $code, string $methodName): ?array
     {
-        if (! preg_match('/\bfunction\s+'.preg_quote($methodName, '/').'\s*\(/', $code, $m, PREG_OFFSET_CAPTURE)) {
+        if (! preg_match('/\bfunction\s+' . preg_quote($methodName, '/') . '\s*\(/', $code, $m, PREG_OFFSET_CAPTURE)) {
             return null;
         }
 
@@ -1269,7 +1269,7 @@ class FindDto extends Command
         $candidates = [
             $name,
             "{$name}Data",
-            preg_replace('/(?:Item|Detail|Row)$/', '', $name).'Data',
+            preg_replace('/(?:Item|Detail|Row)$/', '', $name) . 'Data',
         ];
 
         foreach ($candidates as $candidate) {

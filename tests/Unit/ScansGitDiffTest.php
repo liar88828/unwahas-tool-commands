@@ -12,8 +12,8 @@ final class ScansGitDiffTest extends TestCase
     public function testDiffOptionFiltersUncommittedFiles(): void
     {
         $this->useTempBasePath();
-        $this->writeTempFile('app/Changed.php', "<?php\n".str_repeat("// line\n", 10));
-        $this->writeTempFile('app/Unchanged.php', "<?php\n".str_repeat("// line\n", 10));
+        $this->writeTempFile('app/Changed.php', "<?php\n" . str_repeat("// line\n", 10));
+        $this->writeTempFile('app/Unchanged.php', "<?php\n" . str_repeat("// line\n", 10));
 
         Process::fake([
             'git status --porcelain' => Process::result(output: " M app/Changed.php\n"),

@@ -89,7 +89,7 @@ class FindLayout extends Command
                 $route = $method ? ($routeIndex["{$fqcn}@{$method}"] ?? null) : null;
                 $parentPrefix = $this->requiredParentPrefix($route);
 
-                $ctrl = str_replace('\\', '/', $file->getRelativePathname()).':'.(substr_count($code, "\n", 0, $offset) + 1);
+                $ctrl = str_replace('\\', '/', $file->getRelativePathname()) . ':' . (substr_count($code, "\n", 0, $offset) + 1);
 
                 if (! $pageFile) {
                     $rows[] = [$ctrl, $page, 'page file not found', '-'];
@@ -113,13 +113,13 @@ class FindLayout extends Command
         if ($this->option('title')) {
             $headers[] = 'Last title';
         } else {
-            $rows = array_map(fn ($r) => array_slice($r, 0, 3), $rows);
+            $rows = array_map(fn($r) => array_slice($r, 0, 3), $rows);
         }
 
         $this->table($headers, $rows);
 
-        $missing = count(array_filter($rows, fn ($r) => $r[2] !== 'OK'));
-        $summary = count($rows)." row(s), {$missing} with problems.";
+        $missing = count(array_filter($rows, fn($r) => $r[2] !== 'OK'));
+        $summary = count($rows) . " row(s), {$missing} with problems.";
         $this->info($summary);
 
         $this->writeResultIfRequested($headers, $rows, $summary);
@@ -217,7 +217,7 @@ class FindLayout extends Command
 
         $ctrl = preg_quote($controller, '/');
 
-        if (! preg_match('/\b(?:href|url)\s*:\s*[^,}]*?\b'.$ctrl.'\.\w+(?:\[[^\]]+\])?\(/', $last)) {
+        if (! preg_match('/\b(?:href|url)\s*:\s*[^,}]*?\b' . $ctrl . '\.\w+(?:\[[^\]]+\])?\(/', $last)) {
             return "LAST CRUMB not {$controller}";
         }
 
@@ -358,7 +358,7 @@ class FindLayout extends Command
 
         $staticSegments = array_values(array_filter(
             explode('/', $uri),
-            fn (string $segment): bool => $segment !== '' && ! str_starts_with($segment, '{')
+            fn(string $segment): bool => $segment !== '' && ! str_starts_with($segment, '{'),
         ));
 
         if (count($staticSegments) <= 1) {

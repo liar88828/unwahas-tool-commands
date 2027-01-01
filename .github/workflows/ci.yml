@@ -29,6 +29,7 @@ jobs:
         run: composer install --no-interaction --prefer-dist
 
       - name: Check code style
+        if: matrix.php == '8.1'
         run: composer lint
 
       - name: Run static analysis

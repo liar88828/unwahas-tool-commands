@@ -17,7 +17,7 @@ final class CheckCommandsTest extends TestCase
         $this->artisan('find:file-lines', ['--path' => ['app'], '--max' => 5])
             ->assertExitCode(0);
 
-        $this->writeTempFile('app/Large.php', "<?php\n".str_repeat("// line\n", 10));
+        $this->writeTempFile('app/Large.php', "<?php\n" . str_repeat("// line\n", 10));
 
         $this->artisan('find:file-lines', ['--path' => ['app'], '--max' => 5])
             ->assertExitCode(1);
@@ -55,7 +55,7 @@ PHP);
     public function testCheckBladeClassValidatesRouteAndClassComments(): void
     {
         $this->useTempBasePath();
-        Route::get('/dashboard', static fn () => 'ok');
+        Route::get('/dashboard', static fn() => 'ok');
 
         $this->writeTempFile('resources/views/valid.blade.php', '{{-- route /dashboard --}}<div>OK</div>');
         $this->writeTempFile('resources/views/ignored.blade.php', '{{-- class ignore --}}<div>Ignored</div>');

@@ -31,11 +31,11 @@ class FindModelOptimize extends Command
         }
 
         $paths = (array) $this->option('path') ?: ['app'];
-        $dirs = array_filter(array_map(fn (string $p): string => base_path($p), $paths), 'is_dir');
+        $dirs = array_filter(array_map(fn(string $p): string => base_path($p), $paths), 'is_dir');
         $total = 0;
         $rows = [];
 
-        $allFiles = collect($dirs)->flatMap(fn (string $dir): array => File::allFiles($dir));
+        $allFiles = collect($dirs)->flatMap(fn(string $dir): array => File::allFiles($dir));
 
         foreach ($allFiles as $file) {
             if ($file->getExtension() !== 'php') {
@@ -132,17 +132,17 @@ class FindModelOptimize extends Command
                     $total++;
                     $snippet = trim($lines[$line - 1]);
                     $suggestion = str_replace(
-                        $c.$str.$c,
+                        $c . $str . $c,
                         "{$c}{$str}{$c} → {$c}{$str}:id,...{$c}",
-                        $snippet
+                        $snippet,
                     );
                     $rows[] = ["{$rel}:{$line}", $str, $suggestion];
 
                     $this->line("{$rel}:{$line}");
-                    $this->line('    '.str_replace(
-                        $c.$str.$c,
+                    $this->line('    ' . str_replace(
+                        $c . $str . $c,
                         "<fg=red>{$c}{$str}{$c}</> → <fg=green>{$c}{$str}:id,...{$c}</>",
-                        OutputFormatter::escape($snippet)
+                        OutputFormatter::escape($snippet),
                     ));
                 }
             }

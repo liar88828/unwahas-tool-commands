@@ -51,7 +51,7 @@ class FindFileLines extends Command
             $isView = str_starts_with($path, 'resources/views');
             $limit = $isView ? $viewMax : $max;
 
-            $finder = (new Finder)->files()->in($fullPath)->name('*.php');
+            $finder = (new Finder())->files()->in($fullPath)->name('*.php');
 
             foreach ($finder as $file) {
                 if ($diffFiles !== null && ! isset($diffFiles[$this->normalizeRelativePath($file->getRealPath() ?: $file->getPathname())])) {
@@ -61,7 +61,7 @@ class FindFileLines extends Command
                 $fileLines = file($file->getRealPath());
                 $lines = is_array($fileLines) ? count($fileLines) : 0;
                 if ($lines > $limit) {
-                    $violations[] = [$path.'/'.$file->getRelativePathname(), $lines, $limit];
+                    $violations[] = [$path . '/' . $file->getRelativePathname(), $lines, $limit];
                 }
             }
         }
@@ -76,9 +76,9 @@ class FindFileLines extends Command
             return self::SUCCESS;
         }
 
-        usort($violations, fn ($a, $b) => $b[1] <=> $a[1]);
+        usort($violations, fn($a, $b) => $b[1] <=> $a[1]);
         $this->table($headers, $violations);
-        $this->writeResultIfRequested($headers, $violations, count($violations).' file(s) exceed their line limit.');
+        $this->writeResultIfRequested($headers, $violations, count($violations) . ' file(s) exceed their line limit.');
 
         return self::FAILURE;
     }

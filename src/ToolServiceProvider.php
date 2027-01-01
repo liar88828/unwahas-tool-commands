@@ -33,7 +33,7 @@ final class ToolServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->mergeConfigFrom(__DIR__.'/../config/unwahas-tool-config.php', 'unwahas-tool-config');
+        $this->mergeConfigFrom(__DIR__ . '/../config/unwahas-tool-config.php', 'unwahas-tool-config');
 
         $this->app->singleton(Example::class, function (): Example {
             return new Example();
@@ -44,7 +44,7 @@ final class ToolServiceProvider extends ServiceProvider
     {
         if ($this->app->runningInConsole()) {
             $this->publishes([
-                __DIR__.'/../config/unwahas-tool-config.php' => config_path('unwahas-tool-config.php'),
+                __DIR__ . '/../config/unwahas-tool-config.php' => config_path('unwahas-tool-config.php'),
             ], 'unwahas-tool-config');
 
             $this->commands([

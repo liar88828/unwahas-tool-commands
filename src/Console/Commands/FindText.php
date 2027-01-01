@@ -75,15 +75,15 @@ class FindText extends Command
                 }
 
                 $rows[] = [
-                    $file->getRelativePathname().':'.(substr_count($code, "\n", 0, $hit[0][1]) + 1),
+                    $file->getRelativePathname() . ':' . (substr_count($code, "\n", 0, $hit[0][1]) + 1),
                     $hit[0][0],
-                    $unit === 'rem' ? round($px / 16, 3).'rem' : round($px, 2).'px',
+                    $unit === 'rem' ? round($px / 16, 3) . 'rem' : round($px, 2) . 'px',
                 ];
             }
         }
 
         $headers = ['File:Line', 'Class', 'Size'];
-        $summary = count($rows)." size(s) below {$max}{$unit}.";
+        $summary = count($rows) . " size(s) below {$max}{$unit}.";
         $this->table($headers, $rows);
         $this->info($summary);
         $this->writeResultIfRequested($headers, $rows, $summary);

@@ -58,7 +58,7 @@ final class CommandsTest extends TestCase
         self::assertArrayHasKey($commandName, $commands);
         self::assertTrue(
             $commands[$commandName]->getDefinition()->hasOption('result'),
-            "Command [{$commandName}] must implement the --result option."
+            "Command [{$commandName}] must implement the --result option.",
         );
     }
 }

@@ -12,7 +12,7 @@ final class WritesCommandResultTest extends TestCase
     public function testResultOptionWritesReportFileToConfiguredPath(): void
     {
         $base = $this->useTempBasePath();
-        $resultDir = $base.'/custom-results';
+        $resultDir = $base . '/custom-results';
         config()->set('unwahas-tool-config.result_path', $resultDir);
 
         $this->writeTempFile('resources/js/pages/Demo.tsx', "const helperFn = (x: string) => {\n    return x;\n};\n");
@@ -21,7 +21,7 @@ final class WritesCommandResultTest extends TestCase
             ->expectsOutputToContain('Saved result to')
             ->assertExitCode(1);
 
-        $resultFile = $resultDir.'/FindHelper.txt';
+        $resultFile = $resultDir . '/FindHelper.txt';
         self::assertFileExists($resultFile);
         $contents = File::get($resultFile);
         self::assertStringContainsString('helperFn()', $contents);
@@ -40,7 +40,7 @@ final class WritesCommandResultTest extends TestCase
             ->expectsOutputToContain('Saved result to')
             ->assertExitCode(1);
 
-        $resultFile = $expectedDir.'/FindHelper.txt';
+        $resultFile = $expectedDir . '/FindHelper.txt';
         self::assertFileExists($resultFile);
         self::assertSame($expectedDir, config('unwahas-tool-config.result_path'));
 

@@ -21,7 +21,7 @@ final class FindBladeClassTest extends TestCase
     public function testValidatesControllerReferencesAndIgnoreOptions(): void
     {
         $this->useTempBasePath();
-        Route::get('/home', static fn () => 'ok');
+        Route::get('/home', static fn() => 'ok');
 
         $controllerCode = <<<'PHP'
 <?php

@@ -60,7 +60,7 @@ class FindInertiaProps extends Command
 
         if ($controllerPath === null) {
             $this->error(
-                "Controller [{$controller}] not found."
+                "Controller [{$controller}] not found.",
             );
 
             return self::FAILURE;
@@ -75,7 +75,7 @@ class FindInertiaProps extends Command
 
         if ($render === null) {
             $this->error(
-                "Method [{$controller}@{$method}] does not contain a valid Inertia::render()."
+                "Method [{$controller}@{$method}] does not contain a valid Inertia::render().",
             );
 
             return self::FAILURE;
@@ -87,7 +87,7 @@ class FindInertiaProps extends Command
 
         if ($tsxPath === null) {
             $this->error(
-                "React page for [{$render['page']}] was not found."
+                "React page for [{$render['page']}] was not found.",
             );
 
             return self::FAILURE;
@@ -135,11 +135,11 @@ class FindInertiaProps extends Command
             $this->newLine();
 
             $this->components->info(
-                'Scan only. No files were changed.'
+                'Scan only. No files were changed.',
             );
 
             $this->line(
-                'Use <comment>--execute</comment> to apply the changes.'
+                'Use <comment>--execute</comment> to apply the changes.',
             );
 
             return self::FAILURE;
@@ -157,7 +157,7 @@ class FindInertiaProps extends Command
             );
 
             $this->error(
-                'The Props type could not be safely changed.'
+                'The Props type could not be safely changed.',
             );
 
             return self::FAILURE;
@@ -175,7 +175,7 @@ class FindInertiaProps extends Command
             );
 
             $this->error(
-                'No replacement was made.'
+                'No replacement was made.',
             );
 
             return self::FAILURE;
@@ -247,7 +247,7 @@ class FindInertiaProps extends Command
         $this->components->info(
             $this->option('execute')
                 ? 'Scanning all controllers and executing changes...'
-                : 'Scanning all controllers...'
+                : 'Scanning all controllers...',
         );
 
         $this->newLine();
@@ -303,7 +303,7 @@ class FindInertiaProps extends Command
         $this->newLine();
 
         $this->components->info(
-            'Scan completed.'
+            'Scan completed.',
         );
 
         $resultRows = [
@@ -320,12 +320,12 @@ class FindInertiaProps extends Command
             $this->newLine();
 
             $this->components->info(
-                'Scan only. No files were changed.'
+                'Scan only. No files were changed.',
             );
 
             if ($invalid > 0) {
                 $this->line(
-                    'Use <comment>--execute</comment> to apply valid changes.'
+                    'Use <comment>--execute</comment> to apply valid changes.',
                 );
             }
         }
@@ -444,7 +444,7 @@ class FindInertiaProps extends Command
 
         if ($tsxPath === null) {
             $this->warn(
-                "{$controller}@{$method}: React page not found [{$render['page']}]"
+                "{$controller}@{$method}: React page not found [{$render['page']}]",
             );
 
             return 'skipped';
@@ -712,10 +712,10 @@ class FindInertiaProps extends Command
             ] as $extension
         ) {
             $path = $basePath
-                .DIRECTORY_SEPARATOR
-                .$relativePath
-                .'.'
-                .$extension;
+                . DIRECTORY_SEPARATOR
+                . $relativePath
+                . '.'
+                . $extension;
 
             if (File::exists($path)) {
                 return $path;
@@ -760,7 +760,7 @@ class FindInertiaProps extends Command
             '@',
         )) {
             throw new RuntimeException(
-                'Invalid format. Use Controller@method, e.g. MasterSoalController@index.'
+                'Invalid format. Use Controller@method, e.g. MasterSoalController@index.',
             );
         }
 
@@ -775,7 +775,7 @@ class FindInertiaProps extends Command
             || $method === ''
         ) {
             throw new RuntimeException(
-                'Invalid format. Use Controller@method, e.g. MasterSoalController@index.'
+                'Invalid format. Use Controller@method, e.g. MasterSoalController@index.',
             );
         }
 
@@ -792,7 +792,7 @@ class FindInertiaProps extends Command
         string $controller,
         string $method,
     ): string {
-        return $controller.ucfirst($method);
+        return $controller . ucfirst($method);
     }
 
     /**
@@ -805,22 +805,22 @@ class FindInertiaProps extends Command
     ): ?string {
         $patterns = [
             '/(\}\s*:\s*)'
-                .preg_quote($currentPropsType, '/')
-                .'(\s*\)\s*\{)/',
+                . preg_quote($currentPropsType, '/')
+                . '(\s*\)\s*\{)/',
 
             '/(\}\s*:\s*)'
-                .preg_quote($currentPropsType, '/')
-                .'(\s*\)\s*=>)/',
+                . preg_quote($currentPropsType, '/')
+                . '(\s*\)\s*=>)/',
 
             '/(\}\s*:\s*)'
-                .preg_quote($currentPropsType, '/')
-                .'(\s*[,])/',
+                . preg_quote($currentPropsType, '/')
+                . '(\s*[,])/',
         ];
 
         foreach ($patterns as $pattern) {
             $updated = preg_replace(
                 $pattern,
-                '$1'.$propsType.'$2',
+                '$1' . $propsType . '$2',
                 $content,
                 1,
             );
@@ -882,7 +882,7 @@ class FindInertiaProps extends Command
     private function relativePath(string $path): string
     {
         return str_replace(
-            base_path().DIRECTORY_SEPARATOR,
+            base_path() . DIRECTORY_SEPARATOR,
             '',
             $path,
         );

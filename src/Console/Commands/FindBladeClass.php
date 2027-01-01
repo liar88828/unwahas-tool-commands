@@ -65,7 +65,7 @@ class FindBladeClass extends Command
             }
 
             $contents = File::get($file->getPathname());
-            $relativePath = str_replace(base_path().DIRECTORY_SEPARATOR, '', $file->getPathname());
+            $relativePath = str_replace(base_path() . DIRECTORY_SEPARATOR, '', $file->getPathname());
 
             // Route-based reference: {{-- route /pimpinan/dashboard --}}
             $routeUri = $this->extractRouteReference($contents);
@@ -113,7 +113,7 @@ class FindBladeClass extends Command
                 }
 
                 if (! $fqcn || ! class_exists($fqcn)) {
-                    $notExist[] = [$relativePath, $shortName.($method ? "@{$method}" : ''), 'class not exist'];
+                    $notExist[] = [$relativePath, $shortName . ($method ? "@{$method}" : ''), 'class not exist'];
 
                     continue;
                 }
@@ -124,11 +124,11 @@ class FindBladeClass extends Command
             }
         }
         $this->newLine();
-        $this->info("Checked {$checked} blade file(s). Skipped {$skipped} (ignored via --ignore). {$explicitlyIgnored} marked 'class ignore'. ".count($noComment).' had no class comment.');
+        $this->info("Checked {$checked} blade file(s). Skipped {$skipped} (ignored via --ignore). {$explicitlyIgnored} marked 'class ignore'. " . count($noComment) . ' had no class comment.');
 
         if (! empty($noComment)) {
             $this->newLine();
-            $this->warn(count($noComment).' blade file(s) with no class comment:');
+            $this->warn(count($noComment) . ' blade file(s) with no class comment:');
             foreach ($noComment as $path) {
                 $this->line(" - {$path}");
             }
@@ -145,9 +145,9 @@ class FindBladeClass extends Command
             return self::SUCCESS;
         }
 
-        $summary = count($notExist).' blade file(s) reference a class/method that does not exist.';
+        $summary = count($notExist) . ' blade file(s) reference a class/method that does not exist.';
         $this->newLine();
-        $this->warn(count($notExist).' blade file(s) reference a class/method that does not exist:');
+        $this->warn(count($notExist) . ' blade file(s) reference a class/method that does not exist:');
         $this->table($headers, $notExist);
         $this->writeResultIfRequested($headers, $notExist, $summary);
 
@@ -191,7 +191,7 @@ class FindBladeClass extends Command
             return [];
         }
 
-        return array_map(fn ($m) => [$m[1], $m[2]], $matches);
+        return array_map(fn($m) => [$m[1], $m[2]], $matches);
     }
 
     protected function resolveFqcn(string $shortName): ?string
@@ -205,12 +205,12 @@ class FindBladeClass extends Command
         foreach (File::allFiles($controllersPath) as $file) {
             if ($file->getFilenameWithoutExtension() === $shortName) {
                 $relative = str_replace(
-                    [$controllersPath.DIRECTORY_SEPARATOR, DIRECTORY_SEPARATOR, '.php'],
+                    [$controllersPath . DIRECTORY_SEPARATOR, DIRECTORY_SEPARATOR, '.php'],
                     ['', '\\', ''],
-                    $file->getPathname()
+                    $file->getPathname(),
                 );
 
-                return 'App\\Http\\Controllers\\'.$relative;
+                return 'App\\Http\\Controllers\\' . $relative;
             }
         }
 

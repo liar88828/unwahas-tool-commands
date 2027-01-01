@@ -58,7 +58,7 @@ class FindTryCatch extends Command
 
             foreach ($this->scan($realPath) as $hit) {
                 $rows[] = [
-                    str_replace(base_path().DIRECTORY_SEPARATOR, '', $realPath),
+                    str_replace(base_path() . DIRECTORY_SEPARATOR, '', $realPath),
                     $hit['class'],
                     $hit['method'],
                     $hit['line'],
@@ -76,7 +76,7 @@ class FindTryCatch extends Command
             return self::SUCCESS;
         }
 
-        $summary = count($rows).' method(s) without try/catch.';
+        $summary = count($rows) . ' method(s) without try/catch.';
         $this->table($headers, $rows);
         $this->warn($summary);
         $this->writeResultIfRequested($headers, $rows, $summary);

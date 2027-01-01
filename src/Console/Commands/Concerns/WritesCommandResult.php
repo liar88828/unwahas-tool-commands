@@ -20,8 +20,8 @@ trait WritesCommandResult
             return;
         }
 
-        $targetFilename = $filename ?? class_basename($this).'.txt';
-        $resultPath = $this->resolveResultDirectory().DIRECTORY_SEPARATOR.$targetFilename;
+        $targetFilename = $filename ?? class_basename($this) . '.txt';
+        $resultPath = $this->resolveResultDirectory() . DIRECTORY_SEPARATOR . $targetFilename;
 
         if ($this->hasOption('preview') && $this->option('preview')) {
             $this->info("Preview: would save result to {$resultPath}");
@@ -34,13 +34,13 @@ trait WritesCommandResult
         $lines = [implode("\t", $headers)];
 
         foreach ($rows as $row) {
-            $lines[] = implode("\t", array_map(static fn (mixed $cell): string => (string) $cell, $row));
+            $lines[] = implode("\t", array_map(static fn(mixed $cell): string => (string) $cell, $row));
         }
 
         $lines[] = '';
         $lines[] = $summary;
 
-        File::put($resultPath, implode(PHP_EOL, $lines).PHP_EOL);
+        File::put($resultPath, implode(PHP_EOL, $lines) . PHP_EOL);
 
         $this->info("Saved result to {$resultPath}");
     }

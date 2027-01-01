@@ -117,10 +117,10 @@ class FindDtoTs extends Command
                 $issues[] = 'MISSING #[TypeScript]';
             }
             if ($missingSpecialProps !== []) {
-                $issues[] = 'MISSING #[LiteralTypeScriptType] on: '.implode(', ', array_keys($missingSpecialProps));
+                $issues[] = 'MISSING #[LiteralTypeScriptType] on: ' . implode(', ', array_keys($missingSpecialProps));
             }
             if ($missingDataCollectionProps !== []) {
-                $issues[] = 'MISSING #[TypeScriptType] on DataCollectionOf: '.implode(', ', array_keys($missingDataCollectionProps));
+                $issues[] = 'MISSING #[TypeScriptType] on DataCollectionOf: ' . implode(', ', array_keys($missingDataCollectionProps));
             }
 
             if ($issues === []) {
@@ -138,7 +138,7 @@ class FindDtoTs extends Command
                 $status = implode(' | ', $issues);
             }
 
-            $relativeFile = $relativeBase.'/'.str_replace('\\', '/', $file->getRelativePathname());
+            $relativeFile = $relativeBase . '/' . str_replace('\\', '/', $file->getRelativePathname());
             $rows[] = [
                 $fqcn,
                 $relativeFile,
@@ -155,8 +155,8 @@ class FindDtoTs extends Command
         if ($fixedCount > 0) {
             $summary .= $preview ? " ({$fixedCount} would be fixed, preview mode)" : " ({$fixedCount} fixed)";
         }
-        $this->info($summary.'.');
-        $this->writeResultIfRequested(['Class', 'File', 'Status'], $rows, $summary.'.');
+        $this->info($summary . '.');
+        $this->writeResultIfRequested(['Class', 'File', 'Status'], $rows, $summary . '.');
 
         return $missingCount > 0 ? self::FAILURE : self::SUCCESS;
     }
@@ -171,7 +171,7 @@ class FindDtoTs extends Command
             return null;
         }
 
-        return trim($nsMatch[1]).'\\'.trim($classMatch[1]);
+        return trim($nsMatch[1]) . '\\' . trim($classMatch[1]);
     }
 
     /**
@@ -267,20 +267,20 @@ class FindDtoTs extends Command
 
             $indent = $classMatch[1][0];
             $classPos = $classMatch[0][1];
-            $updated = substr($updated, 0, $classPos)."{$indent}#[TypeScript]".PHP_EOL.substr($updated, $classPos);
+            $updated = substr($updated, 0, $classPos) . "{$indent}#[TypeScript]" . PHP_EOL . substr($updated, $classPos);
         }
 
         if ($missingSpecialProps !== []) {
             $updated = $this->ensureImport($updated, LiteralTypeScriptType::class);
 
             foreach ($missingSpecialProps as $propName => $attribute) {
-                $existingTypeScriptTypePattern = '/^[ \t]*#\[TypeScriptType\((?:\'|"|)(?:Date|File)[^\]]*\]\r?\n(?=([ \t]*)(?:public|protected|private)\s+(?:readonly\s+)?\??(?:\\\\?[A-Za-z0-9_]+\\\\)*(?:Carbon|UploadedFile)\s+\$'.preg_quote($propName, '/').'\b)/m';
+                $existingTypeScriptTypePattern = '/^[ \t]*#\[TypeScriptType\((?:\'|"|)(?:Date|File)[^\]]*\]\r?\n(?=([ \t]*)(?:public|protected|private)\s+(?:readonly\s+)?\??(?:\\\\?[A-Za-z0-9_]+\\\\)*(?:Carbon|UploadedFile)\s+\$' . preg_quote($propName, '/') . '\b)/m';
                 $updated = preg_replace($existingTypeScriptTypePattern, '', $updated) ?? $updated;
 
-                $pattern = '/^([ \t]*)(?:public|protected|private)\s+(?:readonly\s+)?\??(?:\\\\?[A-Za-z0-9_]+\\\\)*(?:Carbon|UploadedFile)\s+\$'.preg_quote($propName, '/').'\b/m';
+                $pattern = '/^([ \t]*)(?:public|protected|private)\s+(?:readonly\s+)?\??(?:\\\\?[A-Za-z0-9_]+\\\\)*(?:Carbon|UploadedFile)\s+\$' . preg_quote($propName, '/') . '\b/m';
                 $updated = preg_replace_callback(
                     $pattern,
-                    static fn (array $match): string => "{$match[1]}{$attribute}".PHP_EOL.$match[0],
+                    static fn(array $match): string => "{$match[1]}{$attribute}" . PHP_EOL . $match[0],
                     $updated,
                     1,
                 ) ?? $updated;
@@ -291,10 +291,10 @@ class FindDtoTs extends Command
             $updated = $this->ensureImport($updated, TypeScriptType::class);
 
             foreach ($missingDataCollectionProps as $propName => $attribute) {
-                $pattern = '/^([ \t]*)(#\[[^\]]*\bDataCollectionOf\b[^\]]*\][^\r\n]*\r?\n(?:[ \t]*#\[[^\]]*\][^\r\n]*\r?\n)*[ \t]*(?:public|protected|private)\s+[^\r\n;=,]*\$'.preg_quote($propName, '/').'\b)/m';
+                $pattern = '/^([ \t]*)(#\[[^\]]*\bDataCollectionOf\b[^\]]*\][^\r\n]*\r?\n(?:[ \t]*#\[[^\]]*\][^\r\n]*\r?\n)*[ \t]*(?:public|protected|private)\s+[^\r\n;=,]*\$' . preg_quote($propName, '/') . '\b)/m';
                 $updated = preg_replace_callback(
                     $pattern,
-                    static fn (array $match): string => "{$match[1]}{$attribute}".PHP_EOL.$match[1].$match[2],
+                    static fn(array $match): string => "{$match[1]}{$attribute}" . PHP_EOL . $match[1] . $match[2],
                     $updated,
                     1,
                 ) ?? $updated;
@@ -321,7 +321,7 @@ class FindDtoTs extends Command
     private function ensureImport(string $contents, string $fqcn): string
     {
         $shortName = class_basename($fqcn);
-        if (str_contains($contents, $fqcn) || preg_match('/^use\s+[^;]*\b'.preg_quote($shortName, '/').'\b/m', $contents)) {
+        if (str_contains($contents, $fqcn) || preg_match('/^use\s+[^;]*\b' . preg_quote($shortName, '/') . '\b/m', $contents)) {
             return $contents;
         }
 
@@ -331,13 +331,13 @@ class FindDtoTs extends Command
             $lastMatch = end($matches[0]);
             $insertPos = $lastMatch[1] + strlen($lastMatch[0]);
 
-            return substr($contents, 0, $insertPos).$importLine.PHP_EOL.substr($contents, $insertPos);
+            return substr($contents, 0, $insertPos) . $importLine . PHP_EOL . substr($contents, $insertPos);
         }
 
         if (preg_match('/^namespace\s+[^;]+;\r?\n/m', $contents, $nsMatch, PREG_OFFSET_CAPTURE)) {
             $insertPos = $nsMatch[0][1] + strlen($nsMatch[0][0]);
 
-            return substr($contents, 0, $insertPos).PHP_EOL.$importLine.PHP_EOL.substr($contents, $insertPos);
+            return substr($contents, 0, $insertPos) . PHP_EOL . $importLine . PHP_EOL . substr($contents, $insertPos);
         }
 
         return $contents;

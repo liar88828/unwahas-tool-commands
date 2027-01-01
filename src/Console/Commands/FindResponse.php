@@ -40,7 +40,7 @@ class FindResponse extends Command
             return self::FAILURE;
         }
 
-        $finder = new Finder;
+        $finder = new Finder();
         $finder->files()->in($controllersDir)->name('*.php')->sortByName();
 
         $rows = [];
@@ -196,7 +196,7 @@ class FindResponse extends Command
 
     private function extractNamedArgValue(string $args, string $name): string
     {
-        if (! preg_match('/\b'.preg_quote($name, '/').'\s*:\s*/', $args, $match, PREG_OFFSET_CAPTURE)) {
+        if (! preg_match('/\b' . preg_quote($name, '/') . '\s*:\s*/', $args, $match, PREG_OFFSET_CAPTURE)) {
             return '';
         }
 
@@ -327,7 +327,7 @@ class FindResponse extends Command
 
     private function relativePath(string $absPath): string
     {
-        $base = rtrim(str_replace('\\', '/', base_path()), '/').'/';
+        $base = rtrim(str_replace('\\', '/', base_path()), '/') . '/';
         $norm = str_replace('\\', '/', $absPath);
 
         if (str_starts_with($norm, $base)) {

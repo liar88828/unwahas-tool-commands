@@ -60,7 +60,7 @@ class FindTable extends Command
 
                 $tsx = $pageFile ? File::get($pageFile) : null;
                 $line = substr_count($code, "\n", 0, $offset) + 1;
-                $ctrl = str_replace('\\', '/', $file->getRelativePathname()).':'.$line;
+                $ctrl = str_replace('\\', '/', $file->getRelativePathname()) . ':' . $line;
 
                 foreach ($props as $p) {
                     [$key, $value] = [$p[1], $p[2]];
@@ -75,7 +75,7 @@ class FindTable extends Command
                         continue;
                     }
 
-                    if (! preg_match('/\b'.$key.'\b/', $tsx)) {
+                    if (! preg_match('/\b' . $key . '\b/', $tsx)) {
                         continue; // prop not used in page
                     }
 
@@ -85,8 +85,8 @@ class FindTable extends Command
 
                     $k = preg_quote($key, '/');
                     $hasLength = preg_match(
-                        '/\b'.$k.'(\.data)?\.length\s*(===?|<=?|>=?|!==?)\s*[01]\b|!\s*'.$k.'(\.data)?\.length\b/',
-                        $tsx
+                        '/\b' . $k . '(\.data)?\.length\s*(===?|<=?|>=?|!==?)\s*[01]\b|!\s*' . $k . '(\.data)?\.length\b/',
+                        $tsx,
                     );
 
                     $thCount = preg_match_all('/<TH\b[^>]*\bfield=/', $tsx);
@@ -116,10 +116,10 @@ class FindTable extends Command
         $this->table($headers, $rows);
 
         if ($thFilter) {
-            $summary = count($rows).' OK table(s) matched the TH filter.';
+            $summary = count($rows) . ' OK table(s) matched the TH filter.';
         } else {
-            $missing = count(array_filter($rows, fn ($r) => $r[3] !== 'OK'));
-            $summary = count($rows)." row(s), {$missing} missing.";
+            $missing = count(array_filter($rows, fn($r) => $r[3] !== 'OK'));
+            $summary = count($rows) . " row(s), {$missing} missing.";
         }
 
         $this->info($summary);
@@ -131,7 +131,7 @@ class FindTable extends Command
     private function findPage(string $dir, string $page): ?string
     {
         foreach (['tsx', 'jsx'] as $ext) {
-            $path = $dir.'/'.$page.'.'.$ext;
+            $path = $dir . '/' . $page . '.' . $ext;
 
             if (File::exists($path)) {
                 return $path;

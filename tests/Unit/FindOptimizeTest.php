@@ -27,7 +27,7 @@ PHP);
     public function testIgnoresRedirectWithArrayAccessAndCommentedLinesAndSavesSuggestion(): void
     {
         $base = $this->useTempBasePath();
-        $resultDir = $base.'/results';
+        $resultDir = $base . '/results';
         config()->set('unwahas-tool-config.result_path', $resultDir);
 
         $this->writeTempFile('app/Sample.php', <<<'PHP'
@@ -44,7 +44,7 @@ PHP);
             ->expectsOutputToContain('2 eager load(s) without select.')
             ->assertExitCode(1);
 
-        $resultFile = $resultDir.'/FindOptimize.txt';
+        $resultFile = $resultDir . '/FindOptimize.txt';
         self::assertFileExists($resultFile);
         $contents = File::get($resultFile);
         self::assertStringNotContainsString('success', $contents);

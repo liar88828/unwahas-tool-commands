@@ -17,7 +17,7 @@ trait HandlesPreview
                 'preview',
                 null,
                 InputOption::VALUE_NONE,
-                'Preview changes without modifying files'
+                'Preview changes without modifying files',
             );
         }
     }

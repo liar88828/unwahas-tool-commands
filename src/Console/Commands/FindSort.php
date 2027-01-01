@@ -65,14 +65,14 @@ class FindSort extends Command
 
         // 1. Classes first, then the views they reference.
         foreach ($this->classes as $file => $data) {
-            $path = Str::after($file, base_path().DIRECTORY_SEPARATOR);
+            $path = Str::after($file, base_path() . DIRECTORY_SEPARATOR);
             $classChanged = $this->isInDiff($file);
 
             $sortViews = $this->relatedViews($data['source'])
-                ->filter(fn ($name) => str_contains($this->views[$name], '<x-sort-th'))
-                ->filter(fn ($name) => ! $only || str_contains($name, $only));
+                ->filter(fn($name) => str_contains($this->views[$name], '<x-sort-th'))
+                ->filter(fn($name) => ! $only || str_contains($name, $only));
 
-            $anyViewChanged = $sortViews->contains(fn ($name): bool => isset($this->viewPaths[$name]) && $this->isInDiff($this->viewPaths[$name]));
+            $anyViewChanged = $sortViews->contains(fn($name): bool => isset($this->viewPaths[$name]) && $this->isInDiff($this->viewPaths[$name]));
             if ($this->diffFiles !== null && ! $classChanged && ! $anyViewChanged) {
                 continue;
             }
@@ -95,8 +95,8 @@ class FindSort extends Command
                     $path,
                     $missing ? '<error>FAIL</error>' : '<info>OK</info>',
                     trim(
-                        ($missing ? 'missing: '.implode(', ', $missing).'. ' : '').
-                        ($unused ? 'unused: '.implode(', ', $unused) : ''),
+                        ($missing ? 'missing: ' . implode(', ', $missing) . '. ' : '') .
+                        ($unused ? 'unused: ' . implode(', ', $unused) : ''),
                     ),
                 ];
             }
@@ -123,13 +123,13 @@ class FindSort extends Command
         ]);
 
         if ($kinds) {
-            $rows = array_values(array_filter($rows, fn ($r) => in_array(strip_tags($r[2]), $kinds, true)));
+            $rows = array_values(array_filter($rows, fn($r) => in_array(strip_tags($r[2]), $kinds, true)));
         }
 
         $total = count($rows);
 
         if ($this->option('skip-ok')) {
-            $rows = array_values(array_filter($rows, fn ($r) => strip_tags($r[2]) !== 'OK'));
+            $rows = array_values(array_filter($rows, fn($r) => strip_tags($r[2]) !== 'OK'));
         }
 
         if ($rows) {
@@ -139,7 +139,7 @@ class FindSort extends Command
         }
 
         // A missing view is only a warning; a missing class or a sort mismatch fails.
-        $failed = collect($rows)->contains(fn ($r) => in_array(strip_tags($r[2]), ['FAIL', 'NO CLASS'], true));
+        $failed = collect($rows)->contains(fn($r) => in_array(strip_tags($r[2]), ['FAIL', 'NO CLASS'], true));
 
         // --enum-strict = --view-inertia + --enum + --test-inertia, where literal arrays/strings fail.
         $strict = (bool) $this->option('enum-strict');
@@ -162,8 +162,8 @@ class FindSort extends Command
 
         $this->writeResultIfRequested(
             ['View', 'Class', 'Status', 'Detail'],
-            array_map(fn (array $r): array => array_map(fn (mixed $cell): string => strip_tags((string) $cell), $r), $rows),
-            $failed ? 'Sort checks failed.' : 'Sort checks passed.'
+            array_map(fn(array $r): array => array_map(fn(mixed $cell): string => strip_tags((string) $cell), $r), $rows),
+            $failed ? 'Sort checks failed.' : 'Sort checks passed.',
         );
 
         return $failed ? self::FAILURE : self::SUCCESS;
@@ -176,7 +176,7 @@ class FindSort extends Command
 
         if (is_dir($dir = base_path('tests'))) {
             foreach (Finder::create()->files()->in($dir)->name('*Test.php') as $file) {
-                $rel = Str::after($file->getRealPath(), base_path().DIRECTORY_SEPARATOR);
+                $rel = Str::after($file->getRealPath(), base_path() . DIRECTORY_SEPARATOR);
                 $tests[$rel] = $file->getContents();
                 $testPaths[$rel] = $file->getRealPath();
             }
@@ -191,10 +191,10 @@ class FindSort extends Command
                 continue;
             }
 
-            $name = $data['fqcn'] ?? Str::after($file, base_path().DIRECTORY_SEPARATOR);
+            $name = $data['fqcn'] ?? Str::after($file, base_path() . DIRECTORY_SEPARATOR);
             $short = $data['fqcn'] ? class_basename($data['fqcn']) : null;
-            $shared = $short && $this->classes->filter(fn ($c) => $c['fqcn'] && class_basename($c['fqcn']) === $short)->count() > 1;
-            $pattern = '/'.preg_quote((string) $data['fqcn'], '/').'(?![\w\\\\])/';
+            $shared = $short && $this->classes->filter(fn($c) => $c['fqcn'] && class_basename($c['fqcn']) === $short)->count() > 1;
+            $pattern = '/' . preg_quote((string) $data['fqcn'], '/') . '(?![\w\\\\])/';
 
             $keys = $short
                 ? $tests->filter(function ($src, $path) use ($short, $shared, $pattern) {
@@ -209,7 +209,7 @@ class FindSort extends Command
                 : collect();
 
             if ($this->diffFiles !== null) {
-                $anyTestChanged = $keys->contains(fn (string $rel): bool => isset($testPaths[$rel]) && $this->isInDiff($testPaths[$rel]));
+                $anyTestChanged = $keys->contains(fn(string $rel): bool => isset($testPaths[$rel]) && $this->isInDiff($testPaths[$rel]));
                 if (! $this->isInDiff($file) && ! $anyTestChanged) {
                     continue;
                 }
@@ -219,7 +219,7 @@ class FindSort extends Command
 
             foreach ($targets as $method => $allowed) {
                 $method = (string) $method;
-                $class = $name.($inertia && $method !== '' ? "@{$method}" : '');
+                $class = $name . ($inertia && $method !== '' ? "@{$method}" : '');
                 $suffix = $inertia && count($targets) > 1 ? Str::snake($method) : null;
 
                 if ($keys->isEmpty()) {
@@ -229,7 +229,7 @@ class FindSort extends Command
                     continue;
                 }
 
-                $perFile = $tests->only($keys->all())->map(fn ($src) => $this->sortTestBodies($src, $suffix))->filter();
+                $perFile = $tests->only($keys->all())->map(fn($src) => $this->sortTestBodies($src, $suffix))->filter();
                 $bodies = $perFile->flatten();
                 $testFiles = ($perFile->isNotEmpty() ? $perFile->keys() : $keys)->implode(', ');
 
@@ -243,10 +243,10 @@ class FindSort extends Command
 
                         if ($patched) {
                             if ($this->isPreview()) {
-                                $rows[] = [$class, $testFiles, '<info>PREVIEW</info>', count($allowed).' sorts would be added to test'];
+                                $rows[] = [$class, $testFiles, '<info>PREVIEW</info>', count($allowed) . ' sorts would be added to test'];
                             } else {
                                 $tests[$firstRel] = file_get_contents($testPaths[$firstRel]);
-                                $rows[] = [$class, $testFiles, '<info>FIXED</info>', count($allowed).' sorts added to test'];
+                                $rows[] = [$class, $testFiles, '<info>FIXED</info>', count($allowed) . ' sorts added to test'];
                             }
 
                             continue;
@@ -262,16 +262,16 @@ class FindSort extends Command
                 $body = $bodies->implode("\n");
 
                 $enums = $inertia ? ($data['enums'][$method] ?? []) : [];
-                $looped = array_values(array_filter($enums, fn (string $e): bool => (bool) preg_match('/\b'.preg_quote(class_basename($e), '/').'::(?:cases|values)\(\)/', $body)));
-                $viaEnum = array_merge(...array_map(fn ($e) => $this->enumValues($e), $looped));
+                $looped = array_values(array_filter($enums, fn(string $e): bool => (bool) preg_match('/\b' . preg_quote(class_basename($e), '/') . '::(?:cases|values)\(\)/', $body)));
+                $viaEnum = array_merge(...array_map(fn($e) => $this->enumValues($e), $looped));
 
                 $untested = array_values(array_filter(
                     $allowed,
-                    fn ($f) => ! in_array($f, $viaEnum, true) && ! str_contains($body, "'{$f}'") && ! str_contains($body, "\"{$f}\""),
+                    fn($f) => ! in_array($f, $viaEnum, true) && ! str_contains($body, "'{$f}'") && ! str_contains($body, "\"{$f}\""),
                 ));
 
                 if ($untested) {
-                    $rows[] = [$class, $testFiles, '<error>INCOMPLETE</error>', 'not covered by allowed_sorts test: '.implode(', ', $untested)];
+                    $rows[] = [$class, $testFiles, '<error>INCOMPLETE</error>', 'not covered by allowed_sorts test: ' . implode(', ', $untested)];
                     $failed = true;
 
                     continue;
@@ -279,7 +279,7 @@ class FindSort extends Command
 
                 if ($strict && count($looped) < count($enums)) {
                     $missing = array_map('class_basename', array_values(array_diff($enums, $looped)));
-                    $rows[] = [$class, $testFiles, '<error>NO ENUM</error>', 'test lists sorts as strings, loop over '.implode('::cases() and ', $missing).'::cases() instead'];
+                    $rows[] = [$class, $testFiles, '<error>NO ENUM</error>', 'test lists sorts as strings, loop over ' . implode('::cases() and ', $missing) . '::cases() instead'];
                     $failed = true;
 
                     continue;
@@ -289,18 +289,18 @@ class FindSort extends Command
                     $class,
                     $testFiles,
                     '<info>OK</info>',
-                    count($allowed).' sorts covered'.($looped ? ' via '.implode(', ', array_map('class_basename', $looped)).'::cases()' : ''),
+                    count($allowed) . ' sorts covered' . ($looped ? ' via ' . implode(', ', array_map('class_basename', $looped)) . '::cases()' : ''),
                 ];
             }
         }
 
         $this->newLine();
-        $this->line('<options=bold>Allowed sorts tests'.($inertia ? ' (Inertia)' : '').'</>');
+        $this->line('<options=bold>Allowed sorts tests' . ($inertia ? ' (Inertia)' : '') . '</>');
 
         $total = count($rows);
 
         if ($this->option('skip-ok')) {
-            $rows = array_values(array_filter($rows, fn ($r) => strip_tags($r[2]) !== 'OK'));
+            $rows = array_values(array_filter($rows, fn($r) => strip_tags($r[2]) !== 'OK'));
         }
 
         if (! $rows) {
@@ -325,7 +325,7 @@ class FindSort extends Command
                 continue;
             }
 
-            $name = $data['fqcn'] ?? Str::after($file, base_path().DIRECTORY_SEPARATOR);
+            $name = $data['fqcn'] ?? Str::after($file, base_path() . DIRECTORY_SEPARATOR);
 
             foreach ($data['renders'] as $method => $pages) {
                 $class = "{$name}@{$method}";
@@ -365,8 +365,8 @@ class FindSort extends Command
                         $class,
                         $missing ? '<error>FAIL</error>' : '<info>OK</info>',
                         trim(
-                            ($missing ? 'missing: '.implode(', ', $missing).'. ' : '').
-                            ($unused ? 'unused: '.implode(', ', $unused) : ''),
+                            ($missing ? 'missing: ' . implode(', ', $missing) . '. ' : '') .
+                            ($unused ? 'unused: ' . implode(', ', $unused) : ''),
                         ),
                     ];
                 }
@@ -398,14 +398,14 @@ class FindSort extends Command
         ]);
 
         if ($kinds) {
-            $rows = array_values(array_filter($rows, fn ($r) => in_array(strip_tags($r[2]), $kinds, true)));
+            $rows = array_values(array_filter($rows, fn($r) => in_array(strip_tags($r[2]), $kinds, true)));
         }
 
-        $failed = collect($rows)->contains(fn ($r) => in_array(strip_tags($r[2]), ['FAIL', 'NO CLASS'], true));
+        $failed = collect($rows)->contains(fn($r) => in_array(strip_tags($r[2]), ['FAIL', 'NO CLASS'], true));
         $total = count($rows);
 
         if ($this->option('skip-ok')) {
-            $rows = array_values(array_filter($rows, fn ($r) => strip_tags($r[2]) !== 'OK'));
+            $rows = array_values(array_filter($rows, fn($r) => strip_tags($r[2]) !== 'OK'));
         }
 
         $this->newLine();
@@ -473,8 +473,8 @@ class FindSort extends Command
     private function resolveImport(string $from, string $spec): ?string
     {
         $base = match (true) {
-            str_starts_with($spec, '@/') => resource_path('js/'.substr($spec, 2)),
-            str_starts_with($spec, '.') => dirname($from).'/'.$spec,
+            str_starts_with($spec, '@/') => resource_path('js/' . substr($spec, 2)),
+            str_starts_with($spec, '.') => dirname($from) . '/' . $spec,
             default => null,
         };
 
@@ -483,8 +483,8 @@ class FindSort extends Command
         }
 
         foreach (['', '.tsx', '.jsx', '.ts', '.js', '/index.tsx', '/index.jsx', '/index.ts', '/index.js'] as $suffix) {
-            if (is_file($base.$suffix)) {
-                return realpath($base.$suffix) ?: null;
+            if (is_file($base . $suffix)) {
+                return realpath($base . $suffix) ?: null;
             }
         }
 
@@ -519,7 +519,7 @@ class FindSort extends Command
                 continue;
             }
 
-            $name = $data['fqcn'] ?? Str::after($file, base_path().DIRECTORY_SEPARATOR);
+            $name = $data['fqcn'] ?? Str::after($file, base_path() . DIRECTORY_SEPARATOR);
 
             foreach ($data['methods'] as $method => $allowed) {
                 $class = "{$name}@{$method}";
@@ -528,12 +528,12 @@ class FindSort extends Command
                 if (! $enums) {
                     $pages = array_unique($data['renders'][$method] ?? []);
 
-                    if ($only && ! str_contains($class, $only) && ! array_filter($pages, fn ($p) => str_contains($p, $only))) {
+                    if ($only && ! str_contains($class, $only) && ! array_filter($pages, fn($p) => str_contains($p, $only))) {
                         continue;
                     }
 
                     if ($this->diffFiles !== null) {
-                        $anyPageChanged = collect($pages)->contains(fn (string $p): bool => ($pf = $this->pageFile($p)) !== null && $this->isInDiff($pf));
+                        $anyPageChanged = collect($pages)->contains(fn(string $p): bool => ($pf = $this->pageFile($p)) !== null && $this->isInDiff($pf));
                         if (! $this->isInDiff($file) && ! $anyPageChanged) {
                             continue;
                         }
@@ -544,7 +544,7 @@ class FindSort extends Command
                         $class,
                         $pages ? implode(', ', $pages) : '-',
                         $strict ? '<error>NO ENUM</error>' : '<comment>NO ENUM</comment>',
-                        count($allowed)." sorts in a literal array, use an enum: allowedSorts: array_column(SomeEnum::cases(), 'value')",
+                        count($allowed) . " sorts in a literal array, use an enum: allowedSorts: array_column(SomeEnum::cases(), 'value')",
                     ];
 
                     continue;
@@ -578,7 +578,7 @@ class FindSort extends Command
 
                         $short = class_basename($enum);
                         $found = $this->jsImporting($this->jsFiles($entry), $short);
-                        $hint = "import { {$short} } from '@/generated/generated.ts/".str_replace('\\', '/', Str::beforeLast($enum, '\\'))."'";
+                        $hint = "import { {$short} } from '@/generated/generated.ts/" . str_replace('\\', '/', Str::beforeLast($enum, '\\')) . "'";
 
                         $rows[] = [
                             $short,
@@ -586,7 +586,7 @@ class FindSort extends Command
                             $page,
                             $found ? '<info>OK</info>' : '<error>FAIL</error>',
                             $found
-                                ? 'imported in '.str_replace('\\', '/', Str::after($found, resource_path('js').DIRECTORY_SEPARATOR))
+                                ? 'imported in ' . str_replace('\\', '/', Str::after($found, resource_path('js') . DIRECTORY_SEPARATOR))
                                 : "not imported in the page or its components, expected e.g. {$hint}",
                         ];
                     }
@@ -595,11 +595,11 @@ class FindSort extends Command
         }
 
         $failKinds = $strict ? ['FAIL', 'NO ENUM'] : ['FAIL'];
-        $failed = collect($rows)->contains(fn ($r) => in_array(strip_tags($r[3]), $failKinds, true));
+        $failed = collect($rows)->contains(fn($r) => in_array(strip_tags($r[3]), $failKinds, true));
         $total = count($rows);
 
         if ($this->option('skip-ok')) {
-            $rows = array_values(array_filter($rows, fn ($r) => strip_tags($r[3]) !== 'OK'));
+            $rows = array_values(array_filter($rows, fn($r) => strip_tags($r[3]) !== 'OK'));
         }
 
         $this->newLine();
@@ -622,7 +622,7 @@ class FindSort extends Command
         foreach ($files as $path => $source) {
             $source = preg_replace(['~/\*.*?\*/~s', '~^\s*//.*$~m'], '', $source);
 
-            if (preg_match('/\bimport\s+(?:type\s+)?(?:[\w$]+\s*,\s*)?\{[^}]*\b'.preg_quote($name, '/').'\b[^}]*\}\s*from/s', $source)) {
+            if (preg_match('/\bimport\s+(?:type\s+)?(?:[\w$]+\s*,\s*)?\{[^}]*\b' . preg_quote($name, '/') . '\b[^}]*\}\s*from/s', $source)) {
                 return $path;
             }
         }
@@ -655,12 +655,12 @@ class FindSort extends Command
             return ltrim($name, '\\');
         }
 
-        if (preg_match('/^use\s+([\w\\\\]+\\\\'.preg_quote($name, '/').')\s*;/m', $source, $m)) {
+        if (preg_match('/^use\s+([\w\\\\]+\\\\' . preg_quote($name, '/') . ')\s*;/m', $source, $m)) {
             return $m[1];
         }
 
-        if (preg_match('/^use\s+([\w\\\\]+)\\\\\{[^}]*\b'.preg_quote($name, '/').'\b[^}]*\}\s*;/m', $source, $m)) {
-            return $m[1].'\\'.$name;
+        if (preg_match('/^use\s+([\w\\\\]+)\\\\\{[^}]*\b' . preg_quote($name, '/') . '\b[^}]*\}\s*;/m', $source, $m)) {
+            return $m[1] . '\\' . $name;
         }
 
         preg_match('/^namespace\s+([^;]+);/m', $source, $ns);
@@ -738,11 +738,11 @@ class FindSort extends Command
             : "'/{$route->uri()}?{$param}=' . {$var}";
 
         $actingAs = str_contains($src, '$this->actingAs($this->user)') ? '$this->actingAs($this->user)->' : '$this->';
-        $list = implode(', ', array_map(fn ($f) => "'$f'", $allowed));
+        $list = implode(', ', array_map(fn($f) => "'$f'", $allowed));
         $head = $enum
-            ? 'foreach ('.class_basename($enum).'::cases() as $sort) {'
+            ? 'foreach (' . class_basename($enum) . '::cases() as $sort) {'
             : "foreach ([\n            {$list},\n        ] as \$field) {";
-        $testName = 'allowed_sorts'.($suffix ? "_{$suffix}" : '').'_test';
+        $testName = 'allowed_sorts' . ($suffix ? "_{$suffix}" : '') . '_test';
         $code = "\n    #[Test]\n    public function {$testName}(): void\n    {\n        {$head}\n            {$actingAs}get({$target})->assertOk();\n        }\n    }\n";
 
         $pos = strrpos($src, '}');
@@ -750,7 +750,7 @@ class FindSort extends Command
             return false;
         }
 
-        $new = substr($src, 0, $pos).$code."}\n";
+        $new = substr($src, 0, $pos) . $code . "}\n";
 
         if (! str_contains($new, 'use PHPUnit\\Framework\\Attributes\\Test;')) {
             $new = preg_replace('/^(namespace [^;]+;\s*\n)/m', "$1\nuse PHPUnit\\Framework\\Attributes\\Test;", $new, 1);
@@ -786,7 +786,7 @@ class FindSort extends Command
      */
     private function patchSortTest(string $path, string $src, string $short, ?string $fqcn, array $allowed): bool
     {
-        if (! preg_match('/Livewire::test\(\s*'.preg_quote($short, '/').'::class\s*(,|\))/', $src, $mm, PREG_OFFSET_CAPTURE)) {
+        if (! preg_match('/Livewire::test\(\s*' . preg_quote($short, '/') . '::class\s*(,|\))/', $src, $mm, PREG_OFFSET_CAPTURE)) {
             return false;
         }
 
@@ -800,14 +800,14 @@ class FindSort extends Command
             return false;
         }
 
-        $args = trim(preg_replace('/^\s*'.preg_quote($short, '/').'::class\s*,?/', '', $inner));
+        $args = trim(preg_replace('/^\s*' . preg_quote($short, '/') . '::class\s*,?/', '', $inner));
 
         $actingAs = '';
         if (str_contains($src, '$this->actingAs($this->user)')) {
             $actingAs = "        \$this->actingAs(\$this->user);\n\n";
         }
 
-        $list = implode(', ', array_map(fn ($f) => "'$f'", $allowed));
+        $list = implode(', ', array_map(fn($f) => "'$f'", $allowed));
         $mountArg = $args !== '' ? ", {$args}" : '';
         $method = "\n    #[Test]\n    public function allowed_sorts_test(): void\n    {\n{$actingAs}        foreach ([\n            {$list},\n        ] as \$field) {\n            Livewire::test({$short}::class{$mountArg})\n                ->set('sortField', \$field)\n                ->assertOk();\n        }\n    }\n";
 
@@ -816,7 +816,7 @@ class FindSort extends Command
             return false;
         }
 
-        $new = substr($src, 0, $pos).$method."}\n";
+        $new = substr($src, 0, $pos) . $method . "}\n";
 
         foreach (['Livewire\\Livewire', 'PHPUnit\\Framework\\Attributes\\Test'] as $use) {
             if (! str_contains($new, "use {$use};")) {
@@ -824,7 +824,7 @@ class FindSort extends Command
             }
         }
 
-        if ($fqcn && ! str_contains($new, "use {$fqcn};") && ! str_contains($new, '\\'.$short.'::class')) {
+        if ($fqcn && ! str_contains($new, "use {$fqcn};") && ! str_contains($new, '\\' . $short . '::class')) {
             $new = preg_replace('/^(namespace [^;]+;\s*\n)/m', "$1\nuse {$fqcn};", $new, 1);
         }
 
@@ -930,7 +930,7 @@ class FindSort extends Command
 
         $dirs = array_filter(
             [app_path(), base_path('Modules'), base_path('modules'), base_path('app-modules'), base_path('packages'), ...$this->option('path')],
-            fn (mixed $dir): bool => is_string($dir) && is_dir($dir),
+            fn(mixed $dir): bool => is_string($dir) && is_dir($dir),
         );
 
         foreach (Finder::create()->files()->in($dirs)->exclude('vendor')->name('*.php')->contains('/tableFilters|requestFilter/') as $file) {
@@ -981,7 +981,7 @@ class FindSort extends Command
             }
 
             $fqcn = preg_match('/^namespace\s+([^;]+);/m', $source, $ns) && preg_match('/\bclass\s+(\w+)/', $source, $cls)
-                ? $ns[1].'\\'.$cls[1]
+                ? $ns[1] . '\\' . $cls[1]
                 : null;
 
             $out[$file->getRealPath()] = [
@@ -1003,7 +1003,7 @@ class FindSort extends Command
     private function relatedViews(string $source): Collection
     {
         $found = $this->views->keys()->filter(
-            fn ($name) => str_contains($source, "'{$name}'") || str_contains($source, "\"{$name}\""),
+            fn($name) => str_contains($source, "'{$name}'") || str_contains($source, "\"{$name}\""),
         )->values()->all();
 
         for ($i = 0; $i < count($found); $i++) {

@@ -96,7 +96,7 @@ class FindHelper extends Command
                         $rows[] = [
                             "{$relativePath}:{$lineNumber}",
                             'Helper Function',
-                            $m[1].'()',
+                            $m[1] . '()',
                             'Move to @/lib/formater or @/lib/utils',
                         ];
                     }
@@ -109,7 +109,7 @@ class FindHelper extends Command
                         $rows[] = [
                             "{$relativePath}:{$lineNumber}",
                             'Arrow Helper',
-                            $m[1].'()',
+                            $m[1] . '()',
                             'Move to @/lib/formater or @/lib/utils',
                         ];
                     }
@@ -122,7 +122,7 @@ class FindHelper extends Command
                     $rows[] = [
                         "{$relativePath}:{$lineNumber}",
                         'Helper Function',
-                        $m[1].'()',
+                        $m[1] . '()',
                         'Move to @/lib/formater or @/lib/utils',
                     ];
 
@@ -133,7 +133,7 @@ class FindHelper extends Command
                     $rows[] = [
                         "{$relativePath}:{$lineNumber}",
                         'Arrow Helper',
-                        $m[1].'()',
+                        $m[1] . '()',
                         'Move to @/lib/formater or @/lib/utils',
                     ];
 

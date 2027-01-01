@@ -11,7 +11,7 @@ trait HandlesIgnoreComments
      */
     protected function ignoreTag(): string
     {
-        return '@ignore-'.class_basename($this);
+        return '@ignore-' . class_basename($this);
     }
 
     /**
@@ -38,7 +38,7 @@ trait HandlesIgnoreComments
     {
         $current = $lines[$lineNumber - 1] ?? '';
         $previous = $lines[$lineNumber - 2] ?? '';
-        $context = $previous."\n".$current;
+        $context = $previous . "\n" . $current;
 
         foreach ($this->resolveIgnoreTags($extraTags) as $tag) {
             if ($tag !== '' && str_contains($context, $tag)) {
