@@ -4,3 +4,5 @@ parameters:
         - config
         - src
         - tests
+    ignoreErrors:
+        - '#Class Spatie\\(?:LaravelData|TypeScriptTransformer)\\[a-zA-Z0-9_\\]+ not found\.#'

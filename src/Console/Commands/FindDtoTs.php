@@ -25,7 +25,7 @@ class FindDtoTs extends Command
     /**
      * @var array<class-string, string>
      */
-    private const array SPECIAL_TYPE_MAP = [
+    private const SPECIAL_TYPE_MAP = [
         Carbon::class => 'Date',
         UploadedFile::class => 'File',
     ];

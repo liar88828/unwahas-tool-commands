@@ -114,7 +114,7 @@ class SampleScanController
 PHP);
         require_once $ctrlPath;
 
-        \Illuminate\Support\Facades\Route::get('/sample-scan', [\App\Http\Controllers\SampleScanController::class, 'coveredMethod'])
+        \Illuminate\Support\Facades\Route::get('/sample-scan', ['App\Http\Controllers\SampleScanController', 'coveredMethod'])
             ->name('sample.scan');
 
         $this->writeTempFile('tests/Feature/SampleScanTest.php', <<<'PHP'
