@@ -59,18 +59,36 @@ class FindModelOptimize extends Command
             preg_match_all('/[A-Z][A-Za-z0-9_]*::with\s*\(/', $src, $m, PREG_OFFSET_CAPTURE);
 
             foreach ($m[0] as [$match, $pos]) {
+                $matchLine = substr_count(substr($src, 0, $pos), "\n") + 1;
+                $lineStart = strrpos(substr($src, 0, $pos), "\n");
+                $linePrefix = substr($lines[$matchLine - 1], 0, $pos - ($lineStart === false ? 0 : $lineStart + 1));
+
+                if ($this->isInComment($linePrefix)) {
+                    continue;
+                }
+
                 $stack = '(';
+                $rootArray = false;
 
                 for ($i = $pos + strlen($match); $i < $len && $stack !== ''; $i++) {
                     $c = $src[$i];
 
                     if (in_array($c, ['(', '[', '{'], true)) {
+                        if ($c === '[' && $stack === '(') {
+                            $beforeBracket = rtrim(substr($src, max(0, $i - 20), min(20, $i)));
+                            $rootArray = str_ends_with($beforeBracket, '(');
+                        }
+
                         $stack .= $c;
 
                         continue;
                     }
 
                     if (in_array($c, [')', ']', '}'], true)) {
+                        if ($c === ']' && $stack === '([') {
+                            $rootArray = false;
+                        }
+
                         $stack = substr($stack, 0, -1);
 
                         continue;
@@ -95,7 +113,7 @@ class FindModelOptimize extends Command
                     $i = $end;
 
                     $ok = ($stack === '(' && str_starts_with($next, ')'))
-                        || ($stack === '([' && ($next === '' || $next[0] === ',' || $next[0] === ']'));
+                        || ($stack === '([' && $rootArray && ($next === '' || $next[0] === ',' || $next[0] === ']'));
 
                     if (! $ok
                         || str_ends_with($prev, '=>')
@@ -113,7 +131,12 @@ class FindModelOptimize extends Command
 
                     $total++;
                     $snippet = trim($lines[$line - 1]);
-                    $rows[] = ["{$rel}:{$line}", $str, $snippet];
+                    $suggestion = str_replace(
+                        $c.$str.$c,
+                        "{$c}{$str}{$c} → {$c}{$str}:id,...{$c}",
+                        $snippet
+                    );
+                    $rows[] = ["{$rel}:{$line}", $str, $suggestion];
 
                     $this->line("{$rel}:{$line}");
                     $this->line('    '.str_replace(
@@ -141,5 +164,16 @@ class FindModelOptimize extends Command
         $this->writeResultIfRequested($headers, $rows, $summary);
 
         return self::FAILURE;
+    }
+
+    private function isInComment(string $linePrefix): bool
+    {
+        $trimmed = ltrim($linePrefix);
+
+        return str_starts_with($trimmed, '//')
+            || str_starts_with($trimmed, '#')
+            || str_starts_with($trimmed, '/*')
+            || str_starts_with($trimmed, '*')
+            || str_contains($linePrefix, '//');
     }
 }

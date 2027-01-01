@@ -35,6 +35,8 @@ By default, commands invoked with `--result` write output files to `storage/app/
 | `php artisan find:data-doc` | Report `Collection`/array promoted props without `@param` (`--fix` supported) |
 | `php artisan find:dto` | Verify Inertia pages, generated TypeScript DTOs, backend `->through()` transforms, and Spatie Data classes |
 | `php artisan find:dto-ts` | Find Spatie Data DTOs missing `#[TypeScript]` or `#[LiteralTypeScriptType]` / `#[TypeScriptType]` |
+| `php artisan find:enum-filter` | Check that controllers using `requestFilter()` use `FilterKey` enums and optionally have unit tests covering them |
+| `php artisan find:enum-sort` | Check that controllers using `requestFilter()` use `SortColumn`/`FilterKey` enums and optionally have unit tests for allowed sorts and filters |
 | `php artisan find:helper` | Find non-component helper functions and inline transformation helpers inside view/page files |
 | `php artisan find:layout` | Find Inertia pages without a valid `Page.layout` breadcrumb definition |
 | `php artisan find:log` | Report models that do not use the `LogsActivity` trait |

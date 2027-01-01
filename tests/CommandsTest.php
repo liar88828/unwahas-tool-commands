@@ -20,6 +20,8 @@ final class CommandsTest extends TestCase
             ['find:data-doc'],
             ['find:dto'],
             ['find:dto-ts'],
+            ['find:enum-filter'],
+            ['find:enum-sort'],
             ['find:helper'],
             ['find:layout'],
             ['find:log'],
