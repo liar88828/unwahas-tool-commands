@@ -7,17 +7,20 @@ namespace Unwahas\Tool\Console\Commands;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
 use Symfony\Component\Finder\Finder;
-use Unwahas\Tool\Console\Commands\Concerns\{HandlesIgnoreComments, ScansGitDiff};
+use Unwahas\Tool\Console\Commands\Concerns\{HandlesIgnoreComments, HandlesPreview, ScansGitDiff, WritesCommandResult};
 
 class FindResponse extends Command
 {
     use HandlesIgnoreComments;
+    use HandlesPreview;
     use ScansGitDiff;
+    use WritesCommandResult;
 
     protected $signature = 'find:response
     {--controllers=app/Http/Controllers : Directory to scan for controllers}
     {--report : Show only rows with problems}
-    {--diff : Scan only uncommitted controller files in git}';
+    {--diff : Scan only uncommitted controller files in git}
+    {--result : Save output to result file}';
 
     protected $description = 'Scan controllers for non-standard JSON responses instead of $this->json(data:, message:, code: ResponseCode::...->httpCode())';
 
@@ -77,19 +80,21 @@ class FindResponse extends Command
             }
         }
 
+        $headers = ['File:Line', 'Controller Method', 'Call', 'Status'];
+
         if ($rows === []) {
-            $this->info($reportOnly ? 'All controller JSON responses follow the standard.' : 'No controller JSON responses found.');
+            $summary = $reportOnly ? 'All controller JSON responses follow the standard.' : 'No controller JSON responses found.';
+            $this->info($summary);
+            $this->writeResultIfRequested($headers, $rows, $summary);
 
             return self::SUCCESS;
         }
 
-        $this->table(
-            ['File:Line', 'Controller Method', 'Call', 'Status'],
-            $rows
-        );
+        $this->table($headers, $rows);
 
         $this->newLine();
         $this->line("Standard: <info>{$okCount}</info> | Non-standard: <comment>{$problemCount}</comment>");
+        $this->writeResultIfRequested($headers, $rows, "Standard: {$okCount} | Non-standard: {$problemCount}");
 
         return $problemCount > 0 ? self::FAILURE : self::SUCCESS;
     }

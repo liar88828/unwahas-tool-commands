@@ -6,17 +6,20 @@ namespace Unwahas\Tool\Console\Commands;
 
 use Illuminate\Console\Command;
 use Symfony\Component\Finder\Finder;
-use Unwahas\Tool\Console\Commands\Concerns\ScansGitDiff;
+use Unwahas\Tool\Console\Commands\Concerns\{HandlesPreview, ScansGitDiff, WritesCommandResult};
 
 class FindFileLines extends Command
 {
+    use HandlesPreview;
     use ScansGitDiff;
+    use WritesCommandResult;
 
     protected $signature = 'find:file-lines
         {--path=* : Paths to scan, relative to base_path}
         {--max=1000 : Max lines for regular PHP files}
         {--view-max=2000 : Max lines for Blade views}
-        {--diff : Scan only uncommitted files in git}';
+        {--diff : Scan only uncommitted files in git}
+        {--result : Save output to result file}';
 
     protected $description = 'List PHP files exceeding a maximum line count';
 
@@ -63,14 +66,19 @@ class FindFileLines extends Command
             }
         }
 
+        $headers = ['File', 'Lines', 'Limit'];
+
         if (empty($violations)) {
-            $this->info('No files exceed their line limit.');
+            $summary = 'No files exceed their line limit.';
+            $this->info($summary);
+            $this->writeResultIfRequested($headers, $violations, $summary);
 
             return self::SUCCESS;
         }
 
         usort($violations, fn ($a, $b) => $b[1] <=> $a[1]);
-        $this->table(['File', 'Lines', 'Limit'], $violations);
+        $this->table($headers, $violations);
+        $this->writeResultIfRequested($headers, $violations, count($violations).' file(s) exceed their line limit.');
 
         return self::FAILURE;
     }

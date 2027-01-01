@@ -8,17 +8,20 @@ use Illuminate\Console\Command;
 use PhpToken;
 use SplFileInfo;
 use Symfony\Component\Finder\Finder;
-use Unwahas\Tool\Console\Commands\Concerns\ScansGitDiff;
+use Unwahas\Tool\Console\Commands\Concerns\{HandlesPreview, ScansGitDiff, WritesCommandResult};
 
 class FindTryCatch extends Command
 {
+    use HandlesPreview;
     use ScansGitDiff;
+    use WritesCommandResult;
 
     protected $signature = 'find:tryCatch
         {path=app/Http/Controllers : File or directory to scan (relative to base path)}
         {--all : Include protected/private methods}
         {--ignore=* : Method names to skip}
-        {--diff : Scan only uncommitted PHP files in git}';
+        {--diff : Scan only uncommitted PHP files in git}
+        {--result : Save output to result file}';
 
     protected $description = 'Report methods that have no try/catch block';
 
@@ -63,14 +66,20 @@ class FindTryCatch extends Command
             }
         }
 
+        $headers = ['File', 'Class', 'Method', 'Line'];
+
         if (! $rows) {
-            $this->info('All scanned methods have try/catch.');
+            $summary = 'All scanned methods have try/catch.';
+            $this->info($summary);
+            $this->writeResultIfRequested($headers, $rows, $summary);
 
             return self::SUCCESS;
         }
 
-        $this->table(['File', 'Class', 'Method', 'Line'], $rows);
-        $this->warn(count($rows).' method(s) without try/catch.');
+        $summary = count($rows).' method(s) without try/catch.';
+        $this->table($headers, $rows);
+        $this->warn($summary);
+        $this->writeResultIfRequested($headers, $rows, $summary);
 
         return self::FAILURE;
     }

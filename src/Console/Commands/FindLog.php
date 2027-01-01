@@ -8,15 +8,18 @@ use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\File;
 use ReflectionClass;
-use Unwahas\Tool\Console\Commands\Concerns\ScansGitDiff;
+use Unwahas\Tool\Console\Commands\Concerns\{HandlesPreview, ScansGitDiff, WritesCommandResult};
 
 class FindLog extends Command
 {
+    use HandlesPreview;
     use ScansGitDiff;
+    use WritesCommandResult;
 
     protected $signature = 'find:log
         {--test : Also report models without a matching *Test.php file}
-        {--diff : Scan only uncommitted model files in git}';
+        {--diff : Scan only uncommitted model files in git}
+        {--result : Save output to result file}';
 
     protected $description = 'Report models that do not use the LogsActivity trait';
 
@@ -81,6 +84,13 @@ class FindLog extends Command
                 $this->info('All models have a test file.');
             }
         }
+
+        $resultRows = array_merge(
+            array_map(fn (array $row): array => ['Missing LogsActivity', $row[0], $row[1]], $noLog),
+            array_map(fn (array $row): array => ['Missing Test', $row[0], $row[1]], $noTest),
+        );
+        $summary = count($noLog).' model(s) without LogsActivity, '.count($noTest).' model(s) without test.';
+        $this->writeResultIfRequested(['Issue', 'Model', 'File'], $resultRows, $summary);
 
         return ($noLog || $noTest) ? self::FAILURE : self::SUCCESS;
     }

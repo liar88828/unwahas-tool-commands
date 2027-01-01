@@ -8,20 +8,22 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Symfony\Component\Console\Formatter\OutputFormatter;
-use Unwahas\Tool\Console\Commands\Concerns\{HandlesIgnoreComments, HandlesPreview, ScansGitDiff};
+use Unwahas\Tool\Console\Commands\Concerns\{HandlesIgnoreComments, HandlesPreview, ScansGitDiff, WritesCommandResult};
 
 class FindFun extends Command
 {
     use HandlesIgnoreComments;
     use HandlesPreview;
     use ScansGitDiff;
+    use WritesCommandResult;
 
     protected $signature = 'find:fun
     {--model=* : Only check these model(s), e.g. --model=Soal --model=MasterSoal}
     {--only : Model files only, skip references in controllers/views/routes/tests}
     {--fix : Rename declarations and ->usages to camelCase}
     {--resolve : Also rename string usages in with/load/whereHas/etc (implies --fix)}
-    {--diff : Scan only uncommitted files in git}';
+    {--diff : Scan only uncommitted files in git}
+    {--result : Save output to result file}';
 
     protected $description = 'Find snake_case Eloquent relation methods in app/Models and their usages';
 
@@ -77,14 +79,24 @@ class FindFun extends Command
         }
 
         if (! $found) {
-            $this->info('OK, no snake_case relations.');
+            $summary = 'OK, no snake_case relations.';
+            $this->info($summary);
+            $this->writeResultIfRequested(['Old Relation', 'CamelCase'], [], $summary);
 
             return self::SUCCESS;
         }
 
+        $resultRows = array_map(
+            static fn (string $old, string $new): array => [$old, $new],
+            array_keys($found),
+            array_values($found),
+        );
+
         if ($onlyModels && ! $fix) {
+            $summary = count($found).' relation(s) found in models. Run with --fix to rename.';
             $this->newLine();
-            $this->warn(count($found).' relation(s) found in models. Run with --fix to rename.');
+            $this->warn($summary);
+            $this->writeResultIfRequested(['Old Relation', 'CamelCase'], $resultRows, $summary);
 
             return self::FAILURE;
         }
@@ -167,18 +179,24 @@ class FindFun extends Command
         }
 
         if ($preview) {
+            $summary = 'Preview mode: no files were modified.';
             $this->newLine();
-            $this->info('Preview mode: no files were modified.');
+            $this->info($summary);
+            $this->writeResultIfRequested(['Old Relation', 'CamelCase'], $resultRows, $summary);
 
             return self::SUCCESS;
         }
 
         if (! $fix) {
+            $summary = count($found).' relation(s) found. Run with --fix or --resolve.';
             $this->newLine();
-            $this->warn(count($found).' relation(s) found. Run with --fix or --resolve.');
+            $this->warn($summary);
+            $this->writeResultIfRequested(['Old Relation', 'CamelCase'], $resultRows, $summary);
 
             return self::FAILURE;
         }
+
+        $this->writeResultIfRequested(['Old Relation', 'CamelCase'], $resultRows, count($found).' relation(s) processed.');
 
         return self::SUCCESS;
     }

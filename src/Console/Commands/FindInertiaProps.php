@@ -7,18 +7,20 @@ namespace Unwahas\Tool\Console\Commands;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
 use RuntimeException;
-use Unwahas\Tool\Console\Commands\Concerns\{HandlesPreview, ScansGitDiff};
+use Unwahas\Tool\Console\Commands\Concerns\{HandlesPreview, ScansGitDiff, WritesCommandResult};
 
 class FindInertiaProps extends Command
 {
     use HandlesPreview;
     use ScansGitDiff;
+    use WritesCommandResult;
 
     protected $signature = 'find:inertia-props
         {controller? : Controller and method, e.g. MasterSoalController@index}
         {--execute : Execute the changes instead of only scanning}
         {--only-invalid : Only show invalid, skipped, or changed results}
-        {--diff : Scan only uncommitted controller or page files in git}';
+        {--diff : Scan only uncommitted controller or page files in git}
+        {--result : Save output to result file}';
 
     protected $description = 'Scan and update Inertia React Props types';
 
@@ -304,16 +306,15 @@ class FindInertiaProps extends Command
             'Scan completed.'
         );
 
-        $this->table(
-            ['Result', 'Count'],
-            [
-                ['Total', $total],
-                ['Valid', $valid],
-                ['Invalid', $invalid],
-                ['Changed', $changed],
-                ['Skipped', $skipped],
-            ],
-        );
+        $resultRows = [
+            ['Total', $total],
+            ['Valid', $valid],
+            ['Invalid', $invalid],
+            ['Changed', $changed],
+            ['Skipped', $skipped],
+        ];
+        $this->table(['Result', 'Count'], $resultRows);
+        $this->writeResultIfRequested(['Result', 'Count'], $resultRows, "Scanned {$total} Inertia action(s): {$valid} valid, {$invalid} invalid, {$changed} changed, {$skipped} skipped.");
 
         if (! $this->option('execute')) {
             $this->newLine();

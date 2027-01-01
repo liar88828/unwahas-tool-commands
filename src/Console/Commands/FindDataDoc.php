@@ -6,14 +6,15 @@ namespace Unwahas\Tool\Console\Commands;
 
 use Illuminate\Console\Command;
 use Symfony\Component\Finder\Finder;
-use Unwahas\Tool\Console\Commands\Concerns\{HandlesPreview, ScansGitDiff};
+use Unwahas\Tool\Console\Commands\Concerns\{HandlesPreview, ScansGitDiff, WritesCommandResult};
 
 class FindDataDoc extends Command
 {
     use HandlesPreview;
     use ScansGitDiff;
+    use WritesCommandResult;
 
-    protected $signature = 'find:data-doc {--path=app/Data : Folder to scan} {--fix : Rewrite files} {--diff : Scan only uncommitted files in git}';
+    protected $signature = 'find:data-doc {--path=app/Data : Folder to scan} {--fix : Rewrite files} {--diff : Scan only uncommitted files in git} {--result : Save output to result file}';
 
     protected $description = 'Report Collection/array promoted props without @param; --fix moves inline @var to constructor @param';
 
@@ -32,6 +33,7 @@ class FindDataDoc extends Command
         $preview = $this->isPreview();
         $fixed = 0;
         $missing = 0;
+        $rows = [];
 
         foreach (Finder::create()->files()->in(base_path($this->option('path')))->name('*.php') as $file) {
             if ($diffFiles !== null && ! isset($diffFiles[$this->normalizeRelativePath($file->getRealPath() ?: $file->getPathname())])) {
@@ -68,6 +70,7 @@ class FindDataDoc extends Command
                 $head();
                 foreach ($params as $p) {
                     $this->line("  <fg=yellow>INLINE</>  {$p}");
+                    $rows[] = [$path, 'INLINE', $p];
                 }
                 $fixed += count($params);
             }
@@ -80,6 +83,7 @@ class FindDataDoc extends Command
                     }
                     $head();
                     $this->line("  <fg=red>MISSING</> {$type} \${$prop}");
+                    $rows[] = [$path, 'MISSING', "{$type} \${$prop}"];
                     $missing++;
                 }
             }
@@ -96,7 +100,9 @@ class FindDataDoc extends Command
         }
 
         if (! $fixed && ! $missing) {
-            $this->info('Clean.');
+            $summary = 'Clean.';
+            $this->info($summary);
+            $this->writeResultIfRequested(['File', 'Issue', 'Detail'], $rows, $summary);
 
             return self::SUCCESS;
         }
@@ -111,6 +117,8 @@ class FindDataDoc extends Command
         if ($missing) {
             $this->error("{$missing} Collection/array prop(s) without @param (add manually, type unknown).");
         }
+
+        $this->writeResultIfRequested(['File', 'Issue', 'Detail'], $rows, "{$fixed} inline @var, {$missing} missing @param.");
 
         return $missing ? self::FAILURE : self::SUCCESS;
     }

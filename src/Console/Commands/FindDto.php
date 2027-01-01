@@ -7,7 +7,7 @@ namespace Unwahas\Tool\Console\Commands;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
 use Symfony\Component\Finder\Finder;
-use Unwahas\Tool\Console\Commands\Concerns\{HandlesIgnoreComments, ScansGitDiff};
+use Unwahas\Tool\Console\Commands\Concerns\{HandlesIgnoreComments, HandlesPreview, ScansGitDiff, WritesCommandResult};
 
 /**
  * End-to-end Inertia DTO scanner (`php artisan find:dto`).
@@ -15,7 +15,9 @@ use Unwahas\Tool\Console\Commands\Concerns\{HandlesIgnoreComments, ScansGitDiff}
 class FindDto extends Command
 {
     use HandlesIgnoreComments;
+    use HandlesPreview;
     use ScansGitDiff;
+    use WritesCommandResult;
 
     protected $signature = 'find:dto
     {--controllers=app/Http/Controllers : Directory to scan for controllers}
@@ -25,7 +27,8 @@ class FindDto extends Command
     {--over= : Report over-engineered nested DTO relations in app/Data with <= N properties (e.g. --over=1, --over=2)}
     {--view : Audit TSX view Props interfaces for non-DTO object/array/Record prop types}
     {--report : Show only rows with problems}
-    {--diff : Scan only uncommitted controller, page, or DTO files in git}';
+    {--diff : Scan only uncommitted controller, page, or DTO files in git}
+    {--result : Save output to result file}';
 
     protected $description = 'Verify Inertia pages, generated TypeScript DTOs, backend service ->through() transformations, flat DTO design, and PHP Spatie Data classes';
 
@@ -379,8 +382,11 @@ class FindDto extends Command
             }
         }
 
-        $this->table(['View:Line', 'Controller:Line', 'Prop / Type', 'Status'], $rows);
-        $this->info(count($rows)." row(s), {$problemCount} problem(s) found.");
+        $headers = ['View:Line', 'Controller:Line', 'Prop / Type', 'Status'];
+        $summary = count($rows)." row(s), {$problemCount} problem(s) found.";
+        $this->table($headers, $rows);
+        $this->info($summary);
+        $this->writeResultIfRequested($headers, $rows, $summary);
 
         return $problemCount > 0 ? self::FAILURE : self::SUCCESS;
     }

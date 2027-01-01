@@ -7,16 +7,19 @@ namespace Unwahas\Tool\Console\Commands;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
 use Symfony\Component\Console\Formatter\OutputFormatter;
-use Unwahas\Tool\Console\Commands\Concerns\{HandlesIgnoreComments, ScansGitDiff};
+use Unwahas\Tool\Console\Commands\Concerns\{HandlesIgnoreComments, HandlesPreview, ScansGitDiff, WritesCommandResult};
 
 class FindModelOptimize extends Command
 {
     use HandlesIgnoreComments;
+    use HandlesPreview;
     use ScansGitDiff;
+    use WritesCommandResult;
 
     protected $signature = 'find:model-optimize
         {--path=* : Folder relative to base_path, default: app}
-        {--diff : Scan only uncommitted files in git}';
+        {--diff : Scan only uncommitted files in git}
+        {--result : Save output to result file}';
 
     protected $description = 'Find static Model::with(...) eager loads without column select (e.g. Biodata::with([\'toga\', \'valid\']))';
 
@@ -30,6 +33,7 @@ class FindModelOptimize extends Command
         $paths = (array) $this->option('path') ?: ['app'];
         $dirs = array_filter(array_map(fn (string $p): string => base_path($p), $paths), 'is_dir');
         $total = 0;
+        $rows = [];
 
         $allFiles = collect($dirs)->flatMap(fn (string $dir): array => File::allFiles($dir));
 
@@ -108,25 +112,33 @@ class FindModelOptimize extends Command
                     }
 
                     $total++;
+                    $snippet = trim($lines[$line - 1]);
+                    $rows[] = ["{$rel}:{$line}", $str, $snippet];
 
                     $this->line("{$rel}:{$line}");
                     $this->line('    '.str_replace(
                         $c.$str.$c,
                         "<fg=red>{$c}{$str}{$c}</> → <fg=green>{$c}{$str}:id,...{$c}</>",
-                        OutputFormatter::escape(trim($lines[$line - 1]))
+                        OutputFormatter::escape($snippet)
                     ));
                 }
             }
         }
 
+        $headers = ['File:Line', 'Relation', 'Snippet'];
+
         if (! $total) {
-            $this->info('OK, all static Model::with() eager loads use select.');
+            $summary = 'OK, all static Model::with() eager loads use select.';
+            $this->info($summary);
+            $this->writeResultIfRequested($headers, $rows, $summary);
 
             return self::SUCCESS;
         }
 
+        $summary = "{$total} static Model::with() eager load(s) without select.";
         $this->newLine();
-        $this->warn("{$total} static Model::with() eager load(s) without select.");
+        $this->warn($summary);
+        $this->writeResultIfRequested($headers, $rows, $summary);
 
         return self::FAILURE;
     }

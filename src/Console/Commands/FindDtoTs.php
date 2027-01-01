@@ -14,12 +14,13 @@ use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\{LiteralTypeScriptType, TypeScript, TypeScriptType};
 use Symfony\Component\Finder\Finder;
 use Throwable;
-use Unwahas\Tool\Console\Commands\Concerns\{HandlesPreview, ScansGitDiff};
+use Unwahas\Tool\Console\Commands\Concerns\{HandlesPreview, ScansGitDiff, WritesCommandResult};
 
 class FindDtoTs extends Command
 {
     use HandlesPreview;
     use ScansGitDiff;
+    use WritesCommandResult;
 
     /**
      * @var array<class-string, string>
@@ -33,7 +34,8 @@ class FindDtoTs extends Command
         {--path=app/Data : Directory to scan for Spatie Data classes}
         {--all : Include DTOs that already have #[TypeScript] and valid Carbon/UploadedFile types}
         {--fix : Automatically add #[TypeScript] and #[TypeScriptType] for Carbon/UploadedFile properties}
-        {--diff : Scan only uncommitted files in git}';
+        {--diff : Scan only uncommitted files in git}
+        {--result : Save output to result file}';
 
     protected $description = 'Find Spatie Laravel Data DTO classes missing #[TypeScript] or #[TypeScriptType] on Carbon/UploadedFile properties';
 
@@ -154,6 +156,7 @@ class FindDtoTs extends Command
             $summary .= $preview ? " ({$fixedCount} would be fixed, preview mode)" : " ({$fixedCount} fixed)";
         }
         $this->info($summary.'.');
+        $this->writeResultIfRequested(['Class', 'File', 'Status'], $rows, $summary.'.');
 
         return $missingCount > 0 ? self::FAILURE : self::SUCCESS;
     }

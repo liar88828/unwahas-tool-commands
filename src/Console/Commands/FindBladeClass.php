@@ -7,16 +7,19 @@ namespace Unwahas\Tool\Console\Commands;
 use Illuminate\Console\Command;
 use Illuminate\Routing\RouteCollection;
 use Illuminate\Support\Facades\File;
-use Unwahas\Tool\Console\Commands\Concerns\ScansGitDiff;
+use Unwahas\Tool\Console\Commands\Concerns\{HandlesPreview, ScansGitDiff, WritesCommandResult};
 
 class FindBladeClass extends Command
 {
+    use HandlesPreview;
     use ScansGitDiff;
+    use WritesCommandResult;
 
     protected $signature = 'find:blade-class
                             {--path=resources/views : Path to scan for blade files}
                             {--ignore=* : Class names (short or FQCN) to skip}
-                            {--diff : Scan only uncommitted blade files in git}';
+                            {--diff : Scan only uncommitted blade files in git}
+                            {--result : Save output to result file}';
 
     protected $description = 'Scan Blade files for their referenced class in the leading comment and report when it does not exist';
 
@@ -131,16 +134,22 @@ class FindBladeClass extends Command
             }
         }
 
+        $headers = ['Blade File', 'Reference', 'Reason'];
+
         if (empty($notExist)) {
+            $summary = 'All referenced classes/methods exist.';
             $this->newLine();
-            $this->info('All referenced classes/methods exist.');
+            $this->info($summary);
+            $this->writeResultIfRequested($headers, $notExist, $summary);
 
             return self::SUCCESS;
         }
 
+        $summary = count($notExist).' blade file(s) reference a class/method that does not exist.';
         $this->newLine();
         $this->warn(count($notExist).' blade file(s) reference a class/method that does not exist:');
-        $this->table(['Blade File', 'Reference', 'Reason'], $notExist);
+        $this->table($headers, $notExist);
+        $this->writeResultIfRequested($headers, $notExist, $summary);
 
         return self::FAILURE;
     }

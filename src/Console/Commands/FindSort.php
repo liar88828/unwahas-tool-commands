@@ -10,12 +10,13 @@ use Illuminate\Support\{Collection, Str};
 use ReflectionEnum;
 use ReflectionEnumBackedCase;
 use Symfony\Component\Finder\Finder;
-use Unwahas\Tool\Console\Commands\Concerns\{HandlesPreview, ScansGitDiff};
+use Unwahas\Tool\Console\Commands\Concerns\{HandlesPreview, ScansGitDiff, WritesCommandResult};
 
 class FindSort extends Command
 {
     use HandlesPreview;
     use ScansGitDiff;
+    use WritesCommandResult;
 
     protected $signature = 'find:sort
         {--only= : Only check view names containing this text}
@@ -31,7 +32,8 @@ class FindSort extends Command
         {--test-inertia : Also check each Inertia controller method (Class@method) has an allowed_sorts test}
         {--sort-param=sort : Query param sent by generated Inertia tests (--test-fix)}
         {--test-fix : Automatically append missing allowed_sorts test methods to test files}
-        {--diff : Scan only uncommitted controller, view, or test files in git}';
+        {--diff : Scan only uncommitted controller, view, or test files in git}
+        {--result : Save output to result file}';
 
     protected $description = 'Check that sortable headers (<x-sort-th> / Inertia <TH field>) are in allowedSorts of tableFilters()/requestFilter(), and that allowed_sorts tests cover them';
 
@@ -157,6 +159,12 @@ class FindSort extends Command
         if ($this->option('test-inertia') || $strict) {
             $failed = $this->reportTests($this->option('test-fix'), inertia: true) || $failed;
         }
+
+        $this->writeResultIfRequested(
+            ['View', 'Class', 'Status', 'Detail'],
+            array_map(fn (array $r): array => array_map(fn (mixed $cell): string => strip_tags((string) $cell), $r), $rows),
+            $failed ? 'Sort checks failed.' : 'Sort checks passed.'
+        );
 
         return $failed ? self::FAILURE : self::SUCCESS;
     }

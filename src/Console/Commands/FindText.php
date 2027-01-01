@@ -6,14 +6,16 @@ namespace Unwahas\Tool\Console\Commands;
 
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
-use Unwahas\Tool\Console\Commands\Concerns\{HandlesIgnoreComments, ScansGitDiff};
+use Unwahas\Tool\Console\Commands\Concerns\{HandlesIgnoreComments, HandlesPreview, ScansGitDiff, WritesCommandResult};
 
 class FindText extends Command
 {
     use HandlesIgnoreComments;
+    use HandlesPreview;
     use ScansGitDiff;
+    use WritesCommandResult;
 
-    protected $signature = 'find:text {--less=30 : Max size (exclusive)} {--unit=px : px or rem} {--path=resources/js : Folder to scan} {--diff : Scan only uncommitted files in git}';
+    protected $signature = 'find:text {--less=30 : Max size (exclusive)} {--unit=px : px or rem} {--path=resources/js : Folder to scan} {--diff : Scan only uncommitted files in git} {--result : Save output to result file}';
 
     protected $description = 'Find Tailwind text sizes smaller than N (px or rem)';
 
@@ -80,8 +82,11 @@ class FindText extends Command
             }
         }
 
-        $this->table(['File:Line', 'Class', 'Size'], $rows);
-        $this->info(count($rows)." size(s) below {$max}{$unit}.");
+        $headers = ['File:Line', 'Class', 'Size'];
+        $summary = count($rows)." size(s) below {$max}{$unit}.";
+        $this->table($headers, $rows);
+        $this->info($summary);
+        $this->writeResultIfRequested($headers, $rows, $summary);
 
         return self::SUCCESS;
     }

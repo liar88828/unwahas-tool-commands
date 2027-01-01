@@ -6,14 +6,16 @@ namespace Unwahas\Tool\Console\Commands;
 
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
-use Unwahas\Tool\Console\Commands\Concerns\{HandlesIgnoreComments, ScansGitDiff};
+use Unwahas\Tool\Console\Commands\Concerns\{HandlesIgnoreComments, HandlesPreview, ScansGitDiff, WritesCommandResult};
 
 class FindTable extends Command
 {
     use HandlesIgnoreComments;
+    use HandlesPreview;
     use ScansGitDiff;
+    use WritesCommandResult;
 
-    protected $signature = 'find:table {--report : Show only tables missing the length check} {--th-less= : Only OK tables with fewer than N sortable TH (field=) headers} {--th-more= : Only OK tables with more than N sortable TH (field=) headers} {--diff : Scan only uncommitted controller or page files in git} {--controllers=app/Http/Controllers} {--pages=resources/js/pages}';
+    protected $signature = 'find:table {--report : Show only tables missing the length check} {--th-less= : Only OK tables with fewer than N sortable TH (field=) headers} {--th-more= : Only OK tables with more than N sortable TH (field=) headers} {--diff : Scan only uncommitted controller or page files in git} {--controllers=app/Http/Controllers} {--pages=resources/js/pages} {--result : Save output to result file}';
 
     protected $description = 'Find Inertia list props whose table has no .length === 0 empty-state';
 
@@ -110,14 +112,18 @@ class FindTable extends Command
             }
         }
 
-        $this->table(['Controller:Line', 'Page', 'Prop', 'Length check', 'TH field'], $rows);
+        $headers = ['Controller:Line', 'Page', 'Prop', 'Length check', 'TH field'];
+        $this->table($headers, $rows);
 
         if ($thFilter) {
-            $this->info(count($rows).' OK table(s) matched the TH filter.');
+            $summary = count($rows).' OK table(s) matched the TH filter.';
         } else {
             $missing = count(array_filter($rows, fn ($r) => $r[3] !== 'OK'));
-            $this->info(count($rows)." row(s), {$missing} missing.");
+            $summary = count($rows)." row(s), {$missing} missing.";
         }
+
+        $this->info($summary);
+        $this->writeResultIfRequested($headers, $rows, $summary);
 
         return self::SUCCESS;
     }
